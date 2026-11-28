@@ -1,0 +1,20 @@
+# secrets
+.census_api_key
+
+# environments and installed packages
+.venv/
+node_modules/
+
+# large or regenerable data (rebuilt by scripts/)
+data/
+outputs/
+deck/render/
+
+# third-party raw downloads (free from NOAA / OSF)
+All Data_Boston_Heat Watch 2019/
+Final Report_Heat Watch Boston_100419.pdf
+
+# OS and Office clutter
+.DS_Store
+~$*
+__pycache__/

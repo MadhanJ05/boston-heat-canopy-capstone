@@ -1,0 +1,11 @@
+am = morning
+af = afternoon
+ev = pm = evening
+
+
+ranger = random forest library
+trav = traverse points
+
+
+t_f = predictive temperature model in degrees F
+hi_f = predictive temperature model in degrees F

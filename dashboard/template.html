@@ -1,0 +1,423 @@
+<title>Boston Canopy Screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: controls bar on top, map left with the hexagon card pinned right, priority list and caveats below. Violet = priority score, blue / grey / orange = heat trust (same as the explainer page). */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --fg: #142026; --muted: #56646c; --line: #d6dde1; --unranked: #e6eaed;
+  --trust: #2a78d6; --caution: #a9b3bb; --extrap: #eb6834; --accent: #4a39a8;
+  --s1: #ece9fb; --s2: #d2cbf5; --s3: #b0a4ec; --s4: #8d7ee2; --s5: #6a59d4; --s6: #4a39a8;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171a; --surface: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c; --unranked: #222b30;
+    --trust: #3987e5; --caution: #6f7a82; --extrap: #d95926; --accent: #9a8ced;
+    --s1: #262247; --s2: #362f6e; --s3: #4a3f99; --s4: #6555c4; --s5: #8b7ce3; --s6: #b9aef3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171a; --surface: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c; --unranked: #222b30;
+  --trust: #3987e5; --caution: #6f7a82; --extrap: #d95926; --accent: #9a8ced;
+  --s1: #262247; --s2: #362f6e; --s3: #4a3f99; --s4: #6555c4; --s5: #8b7ce3; --s6: #b9aef3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 0.98rem; line-height: 1.5; margin: 0; }
+.page { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; display: grid; gap: 22px; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 82%; margin: 0; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.2vw, 2.7rem); font-weight: 800; }
+h2 { font-size: 1.35rem; font-weight: 750; }
+h3 { font-size: 1.05rem; font-weight: 700; font-stretch: 90%; }
+p { margin: 0; }
+.eyebrow { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 0.86rem; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 0.86em; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: grid; gap: 8px; }
+header.top .sub { max-width: 760px; color: var(--muted); }
+
+.controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 28px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.group { display: grid; gap: 6px; min-width: 0; }
+.group > .eyebrow { line-height: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.seg button { background: transparent; border: 0; padding: 7px 12px; cursor: pointer; font-size: 0.9rem; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; }
+.slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 0.86rem; }
+.slider label { min-width: 0; overflow-wrap: anywhere; }
+.slider output { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 0.84rem; justify-self: start; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; }
+
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { border-top: 3px solid var(--fg); padding-top: 8px; display: grid; gap: 4px; min-width: 0; }
+.tile b { font-family: var(--display); font-stretch: 78%; font-size: 1.9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 0.86rem; color: var(--muted); }
+.tbar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 2px; margin-top: 4px; }
+.tbar i { display: block; height: 100%; }
+.tkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.82rem; color: var(--muted); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.mapbox { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.mapbox svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.82rem; color: var(--muted); padding: 8px 4px 2px; }
+.lgi { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.ramp { display: inline-flex; gap: 2px; }
+.ramp i { width: 16px; height: 12px; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.82rem; line-height: 1.4; padding: 6px 9px; border-radius: 6px; max-width: 240px; transform: translate(-50%, calc(-100% - 10px)); }
+
+.hx { stroke: var(--surface); stroke-width: 0.8; cursor: pointer; }
+.hx.top { stroke: var(--fg); stroke-width: 1.8; }
+.hx.sel { stroke: var(--accent); stroke-width: 3.2; }
+.f-s1 { fill: var(--s1); } .f-s2 { fill: var(--s2); } .f-s3 { fill: var(--s3); } .f-s4 { fill: var(--s4); } .f-s5 { fill: var(--s5); } .f-s6 { fill: var(--s6); }
+.f-trust { fill: var(--trust); } .f-caution { fill: var(--caution); } .f-extrapolated { fill: var(--extrap); }
+.f-unranked { fill: var(--unranked); } .f-nodata { fill: url(#pat-n); }
+.ov { pointer-events: none; fill: none; stroke: none; }
+.ov.o-x { fill: url(#pat-x); } .ov.o-d { fill: url(#pat-d); }
+.pl { stroke: var(--fg); stroke-width: 1.3; opacity: 0.55; }
+.pd { fill: var(--fg); opacity: 0.5; }
+.pn-bg { fill: var(--surface); } .pn-l { stroke: var(--line); stroke-width: 1.5; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); min-width: 0; }
+.card .idrow { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card .idrow h2 { font-size: 1.6rem; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 9px 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; color: var(--fg); }
+.pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--caution); }
+.pill.trust::before { background: var(--trust); }
+.pill.extrapolated::before { background: var(--extrap); }
+.pill.na::before { background: transparent; border: 1.5px solid var(--muted); width: 7px; height: 7px; }
+.rec { border-left: 4px solid var(--fg); padding: 8px 12px; background: var(--bg); border-radius: 0 6px 6px 0; font-size: 0.93rem; }
+.rec.trust { border-color: var(--trust); } .rec.caution { border-color: var(--caution); } .rec.extrapolated { border-color: var(--extrap); }
+.crit { display: grid; gap: 8px; }
+.crow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 0.88rem; }
+.crow .v { font-family: var(--mono); font-size: 0.82rem; }
+.crow .bar { grid-column: 1 / -1; height: 6px; background: var(--unranked); border-radius: 3px; overflow: hidden; }
+.crow .bar i { display: block; height: 100%; background: var(--s5); border-radius: 3px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 0.86rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.periods { display: flex; flex-wrap: wrap; gap: 6px; }
+.find { display: flex; gap: 8px; align-items: center; }
+.find input { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 5px 8px; width: 9rem; }
+
+.lower { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.tablewrap { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); position: sticky; top: 0; background: var(--surface); }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.on { background: var(--bg); }
+td button { background: none; border: 0; padding: 0; font-family: var(--mono); font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.caveats { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: 0.9rem; }
+footer { font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+footer p { overflow-wrap: anywhere; }
+
+@media (max-width: 1020px) {
+  .controls { grid-template-columns: 1fr; }
+  .main, .lower { grid-template-columns: 1fr; }
+  .card { position: static; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .sliders { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { .hx { transition: fill 0.2s; } }
+</style>
+
+<main class="page">
+  <header class="top">
+    <p class="eyebrow">ALY6980 capstone · screening prototype · draft</p>
+    <h1>Boston Canopy Screen</h1>
+    <p class="sub">Two screens for where to look first: adding canopy where it is hot and paved, and protecting canopy where it is being lost. Every hexagon also shows how much its afternoon heat value can be trusted, because most of those values are model estimates far from any thermometer reading.</p>
+  </header>
+
+  <section class="controls" aria-label="Screen settings">
+    <div class="group">
+      <span class="eyebrow">Screen</span>
+      <div class="seg" id="screen" role="group" aria-label="Screen">
+        <button type="button" id="scr-ex" data-v="expansion" aria-pressed="true">Expansion: add canopy</button>
+        <button type="button" id="scr-pr" data-v="protection" aria-pressed="false">Protection: keep canopy</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="eyebrow">Weights (relative)</span>
+      <div class="sliders" id="sliders"></div>
+      <button type="button" class="linkbtn" id="reset">Reset to equal weights</button>
+    </div>
+    <div class="group">
+      <span class="eyebrow">Map shows</span>
+      <div class="seg" id="mode" role="group" aria-label="Map shows">
+        <button type="button" id="mode-score" data-v="score" aria-pressed="true">Priority score</button>
+        <button type="button" id="mode-robust" data-v="robust" aria-pressed="false">Robustness</button>
+        <button type="button" id="mode-trust" data-v="trust" aria-pressed="false">Heat trust</button>
+      </div>
+      <label class="check"><input type="checkbox" id="pattern" checked> Mark heat trust with a pattern</label>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" aria-live="polite"></section>
+
+  <section class="main">
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Map of Boston's hexagons colored by the selected view"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </section>
+
+  <section class="lower">
+    <div class="panel">
+      <div class="idrow" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+        <h2 id="list-title">Priority set</h2>
+        <div class="find"><label for="find" class="small muted">Find hexagon</label><input id="find" list="ids" placeholder="e.g. L-11"><datalist id="ids"></datalist></div>
+      </div>
+      <p class="small muted" id="list-sub"></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Hexagon</th><th>Neighbourhood</th><th>Score</th><th>Top 10% in</th><th>Heat trust</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Read before using</h2>
+      <ul class="caveats">
+        <li>Heat values are model output from one campaign, 29 and 30 July 2019, 3 to 4 pm. They are not measurements, and there is no heat data for 2024.</li>
+        <li>The heat trust label comes from testing a rebuilt version of the heat model on areas it had not seen. It says how well values agree with street readings, not whether a place is hot.</li>
+        <li>East Boston and Charlestown had no readings at any time of day. Their heat values are entirely modeled.</li>
+        <li>Scores describe how heat, canopy and land cover line up. They do not show that trees cause cooling.</li>
+        <li>Weights are a policy choice. The robustness view shows how much the priority set depends on them.</li>
+        <li id="cv-redund"></li>
+        <li>Hexagons under half a full hexagon are shown but not ranked. Census context will be added as an overlay, never as a weight.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Sources: City of Boston Parks and Recreation, Canopy Change Assessment (Analyze Boston, 2014-2019 and 2019-2024 packages). CAPA/NIHHIS, Heat Watch Campaigns 2019 (OSF, osf.io/tdsy7). Sentinel-2 L2A, 27 July 2019 (Earth Search, AWS). Trust labels, robustness and scores computed in this project; code in scripts/ 18 to 24.</p>
+    <p>Robustness: share of 10,000 random near-equal weightings (Dirichlet, alpha 4) in which a hexagon lands in the top 10%. Priority set: top 10% of 493 ranked hexagons under the weights above.</p>
+  </footer>
+</main>
+
+<script>
+const DATA = __DATA__;
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const M = DATA.meta, HX = DATA.hex, K = M.k;
+  const byId = Object.fromEntries(HX.map(h => [h.id, h]));
+  const ranked = HX.filter(h => h.st === "ranked");
+  const CRIT = {
+    heat: { name: "Afternoon heat", val: h => `${h.h.toFixed(1)}°F` },
+    low_canopy: { name: "Low canopy, 2024", val: h => `${h.cc24.toFixed(1)}% canopy` },
+    impervious: { name: "Impervious cover, 2024", val: h => `${h.imp.toFixed(1)}%` },
+    loss: { name: "Canopy lost, 2019-24", val: h => `${h.loss.toFixed(2)}% of land` },
+    net_decline: { name: "Net canopy change, 2019-24", val: h => `${h.net > 0 ? "+" : ""}${h.net.toFixed(2)} pts` },
+  };
+  const TRUST_TXT = { trust: "Trust", caution: "Caution", extrapolated: "Extrapolated", "too small": "Too small", "no data": "No data" };
+  const state = { screen: "expansion", mode: "score", pattern: true, sel: null,
+                  w: { expansion: [1, 1, 1], protection: [1, 1, 1] } };
+  try { const s = JSON.parse(localStorage.getItem("ccs-state") || "null"); if (s) Object.assign(state, s, { sel: null }); } catch (e) {}
+  const save = () => { try { localStorage.setItem("ccs-state", JSON.stringify({ screen: state.screen, mode: state.mode, pattern: state.pattern, w: state.w })); } catch (e) {} };
+
+  // ---- map
+  const svg = document.getElementById("map");
+  svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
+  svg.innerHTML = `<defs>
+    <pattern id="pat-x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="pl" x1="0" y1="0" x2="0" y2="6"></line></pattern>
+    <pattern id="pat-d" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="pd" cx="3" cy="3" r="1"></circle></pattern>
+    <pattern id="pat-n" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="pn-bg" width="6" height="6"></rect><line class="pn-l" x1="0" y1="0" x2="0" y2="6"></line></pattern>
+  </defs>`;
+  const gBase = document.createElementNS(NS, "g"), gOv = document.createElementNS(NS, "g");
+  svg.append(gBase, gOv);
+  const el = {}, ov = {};
+  HX.forEach(h => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", h.d); p.dataset.id = h.id;
+    gBase.appendChild(p); el[h.id] = p;
+    const o = document.createElementNS(NS, "path");
+    o.setAttribute("d", h.d); o.setAttribute("class", "ov");
+    gOv.appendChild(o); ov[h.id] = o;
+  });
+  const tip = document.getElementById("tip"), box = document.getElementById("mapbox");
+  gBase.addEventListener("pointermove", e => {
+    const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+    const h = byId[id], r = box.getBoundingClientRect();
+    const rk = h.st === "ranked" ? `rank ${current.rank[id]} of ${M.eligible}` : "not ranked";
+    tip.innerHTML = `<b>${h.id}</b> · ${h.nb || "outside neighbourhoods"}<br>${rk} · heat ${TRUST_TXT[h.t.af].toLowerCase()}`;
+    tip.style.left = Math.max(110, Math.min(r.width - 110, e.clientX - r.left)) + "px";
+    tip.style.top = Math.max(60, e.clientY - r.top) + "px"; tip.hidden = false;
+  });
+  gBase.addEventListener("pointerleave", () => { tip.hidden = true; });
+  gBase.addEventListener("click", e => { const id = e.target.dataset && e.target.dataset.id; if (id) select(id); });
+
+  // ---- scoring
+  let current = { rank: {}, top: new Set(), order: [], score: {} };
+  function compute() {
+    const crit = M.screens[state.screen].criteria, w = state.w[state.screen];
+    const tot = w.reduce((a, b) => a + b, 0) || 1;
+    const score = {};
+    ranked.forEach(h => { score[h.id] = crit.reduce((s, c, i) => s + w[i] * h.p[c], 0) / tot; });
+    const order = ranked.map(h => h.id).sort((a, b) => score[b] - score[a] || (a < b ? -1 : 1));
+    const rank = {}; order.forEach((id, i) => { rank[id] = i + 1; });
+    current = { score, order, rank, top: new Set(order.slice(0, K)) };
+  }
+
+  // ---- controls
+  const sl = document.getElementById("sliders");
+  function buildSliders() {
+    const crit = M.screens[state.screen].criteria;
+    sl.innerHTML = crit.map((c, i) => `<div class="slider"><label for="w-${c}">${CRIT[c].name}</label><output id="o-${c}" for="w-${c}"></output>
+      <input type="range" id="w-${c}" min="0" max="10" step="1" value="${state.w[state.screen][i]}"></div>`).join("");
+    crit.forEach((c, i) => document.getElementById(`w-${c}`).addEventListener("input", e => {
+      state.w[state.screen][i] = +e.target.value; save(); update();
+    }));
+  }
+  function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); }
+  document.querySelectorAll("#screen button").forEach(b => b.addEventListener("click", () => { state.screen = b.dataset.v; save(); setSeg("screen", state.screen); buildSliders(); update(true); }));
+  document.querySelectorAll("#mode button").forEach(b => b.addEventListener("click", () => { state.mode = b.dataset.v; save(); setSeg("mode", state.mode); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => { state.w[state.screen] = [1, 1, 1]; save(); buildSliders(); update(); });
+  document.getElementById("pattern").addEventListener("change", e => { state.pattern = e.target.checked; save(); paint(); });
+  const find = document.getElementById("find");
+  document.getElementById("ids").innerHTML = HX.map(h => `<option value="${h.id}">`).join("");
+  find.addEventListener("change", () => { const id = find.value.trim().toUpperCase(); if (byId[id]) select(id); });
+
+  // ---- painting
+  function paint() {
+    const scr = state.screen.slice(0, 2);
+    let cuts = [];
+    if (state.mode === "score") {
+      const s = current.order.map(id => current.score[id]).slice().sort((a, b) => a - b);
+      cuts = [1, 2, 3, 4, 5].map(q => s[Math.floor(q * s.length / 6)]);
+    }
+    const ROB = { "stable core": "f-s6", likely: "f-s4", contested: "f-s2", unlikely: "f-s1" };
+    HX.forEach(h => {
+      let cls = "hx ";
+      if (h.st === "nodata") cls += "f-nodata";
+      else if (state.mode === "trust") cls += (h.st === "small" ? "f-unranked" : `f-${h.t.af}`);
+      else if (h.st !== "ranked") cls += "f-unranked";
+      else if (state.mode === "score") { const v = current.score[h.id]; cls += "f-s" + (1 + cuts.filter(c => v >= c).length); }
+      else cls += ROB[h[scr].cls];
+      if (state.mode !== "trust" && current.top.has(h.id)) cls += " top";
+      if (state.sel === h.id) cls += " sel";
+      el[h.id].setAttribute("class", cls);
+      let o = "ov";
+      if (state.pattern && state.mode !== "trust" && h.st === "ranked") o += h.t.af === "extrapolated" ? " o-x" : h.t.af === "caution" ? " o-d" : "";
+      ov[h.id].setAttribute("class", o);
+    });
+    if (state.sel) { gBase.appendChild(el[state.sel]); }
+    legend();
+  }
+  function legend() {
+    const L = document.getElementById("legend");
+    const pat = state.pattern && state.mode !== "trust"
+      ? `<span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" class="f-s3"></rect><rect width="16" height="14" fill="url(#pat-d)"></rect></svg>dots: heat caution</span>
+         <span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" class="f-s3"></rect><rect width="16" height="14" fill="url(#pat-x)"></rect></svg>stripes: heat extrapolated</span>` : "";
+    const common = `<span class="lgi"><span class="sw" style="background:var(--unranked)"></span>not ranked</span>
+      <span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" fill="url(#pat-n)"></rect></svg>no heat data</span>`;
+    if (state.mode === "score") L.innerHTML = `<span class="lgi">lower <span class="ramp">${[1,2,3,4,5,6].map(i => `<i style="background:var(--s${i})"></i>`).join("")}</span> higher priority</span>
+      <span class="lgi"><span class="sw" style="border:2px solid var(--fg);background:transparent"></span>priority set (top ${K})</span>${pat}${common}`;
+    else if (state.mode === "robust") L.innerHTML = `${[["s6", "stable core: top 10% in 90%+ of weightings"], ["s4", "likely: 50-90%"], ["s2", "contested: 10-50%"], ["s1", "unlikely: under 10%"]].map(([c, t]) => `<span class="lgi"><span class="sw" style="background:var(--${c})"></span>${t}</span>`).join("")}
+      <span class="lgi"><span class="sw" style="border:2px solid var(--fg);background:transparent"></span>in priority set now</span>${pat}${common}`;
+    else L.innerHTML = `${[["trust", "trust: model removes 50%+ of the city-average error"], ["caution", "caution: 20-50%"], ["extrap", "extrapolated: under 20%"]].map(([c, t]) => `<span class="lgi"><span class="sw" style="background:var(--${c})"></span>${t}</span>`).join("")}${common}`;
+  }
+
+  // ---- summary, card, list
+  function pct(x) { return Math.round(100 * x); }
+  function summary() {
+    const top = [...current.top].map(id => byId[id]);
+    const c = { trust: 0, caution: 0, extrapolated: 0 };
+    top.forEach(h => { c[h.t.af] = (c[h.t.af] || 0) + 1; });
+    const nb = {}; top.forEach(h => { nb[h.nb] = (nb[h.nb] || 0) + 1; });
+    const lead = Object.entries(nb).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([n, v]) => `${n} ${v}`).join(", ");
+    const S = M.screens[state.screen];
+    const never = top.filter(h => h.n === 0).length;
+    document.getElementById("summary").innerHTML = `
+      <div class="tile"><b>${K}</b><span>hexagons in the priority set: the top 10% of ${M.eligible} ranked. Most: ${lead}.</span></div>
+      <div class="tile"><b>${c.extrapolated}</b><span>of them have an extrapolated heat value, ${c.caution} caution, ${c.trust} trust.</span>
+        <div class="tbar" aria-hidden="true"><i style="flex:${c.trust};background:var(--trust)"></i><i style="flex:${c.caution};background:var(--caution)"></i><i style="flex:${c.extrapolated};background:var(--extrap)"></i></div></div>
+      <div class="tile"><b>${S.core}</b><span>form a stable core across near-equal weightings. The rest depend on the weights.</span></div>
+      <div class="tile"><b>${S.eff}</b><span>independent criteria in effect, out of 3. ${state.screen === "expansion" ? "Heat, canopy and pavement largely move together." : "Loss, net change and heat carry more separate information."}</span></div>`;
+  }
+  function recommend(h) {
+    if (h.st === "nodata") return ["na", "Outside the heat model's map, so it has no heat value. The 0°F in the City's table means no data."];
+    if (h.st === "small") return ["na", "A sliver too small to assess."];
+    if (h.st === "half") return ["na", "Under half a full hexagon, so it is shown but not ranked. Percentages on small pieces are unstable."];
+    const inTop = current.top.has(h.id), t = h.t.af;
+    if (!inTop) return [t, `Not in the priority set under these weights (rank ${current.rank[h.id]} of ${M.eligible}).`];
+    if (t === "trust") return [t, "In the priority set, and its heat value is well supported by street readings. A reasonable candidate for a site assessment."];
+    if (t === "caution") return [t, `In the priority set, but its heat value is only partly supported; half its area is more than ${h.dm} m from a reading. Confirm on site before treating the ranking as final.`];
+    return [t, `In the priority set on a heat value the model filled in${h.n === 0 ? " with no reading inside" : ""}. Verify first, for example by adding the area to the next Heat Watch route.`];
+  }
+  function card() {
+    const C = document.getElementById("card");
+    const h = byId[state.sel]; if (!h) { C.innerHTML = ""; return; }
+    const scr = state.screen.slice(0, 2), crit = M.screens[state.screen].criteria;
+    const [rc, rt] = recommend(h);
+    let rankBlock = "";
+    if (h.st === "ranked") {
+      const r = h[scr];
+      rankBlock = `<dl class="facts"><dt>Rank now</dt><dd>${current.rank[h.id]} of ${M.eligible}${current.top.has(h.id) ? " · in priority set" : ""}</dd>
+        <dt>Robustness</dt><dd>top 10% in ${pct(r.pa)}% of weightings (${r.cls})</dd><dt>Rank range</dt><dd>${r.r05} to ${r.r95} (5th to 95th percentile)</dd></dl>
+        <div class="crit">${crit.map(c => `<div class="crow"><span>${CRIT[c].name}</span><span class="v">${CRIT[c].val(h)}</span><span class="bar" title="percentile ${pct(h.p[c])}"><i style="width:${pct(h.p[c])}%"></i></span></div>`).join("")}
+        <p class="small muted">Bars: percentile among ranked hexagons (longer = higher priority on that criterion).</p></div>`;
+    }
+    const tr = h.t.af;
+    const heatTxt = h.h == null ? "No heat value" : `${h.h.toFixed(1)}°F at 3 pm (model)`;
+    const trustBlock = h.st === "nodata" ? "" : `<div class="crit"><h3>How far to trust the heat value</h3>
+      <p><span class="pill ${tr === "trust" || tr === "extrapolated" ? tr : tr === "caution" ? "" : "na"}">${TRUST_TXT[tr]}</span> <span class="small">${heatTxt}</span></p>
+      <dl class="facts">
+        ${h.sk != null ? `<dt>Expected skill</dt><dd>removes about ${pct(h.sk)}% of the city-average error</dd>` : ""}
+        <dt>Readings inside</dt><dd>${h.n === 0 ? "none at 3 pm" : h.n.toLocaleString() + " at 3 pm"}</dd>
+        ${h.dm != null ? `<dt>Distance</dt><dd>half its area within ${h.dm.toLocaleString()} m of a reading; ${pct(h.w100)}% within 100 m</dd>` : ""}
+        ${h.oa != null ? `<dt>Unfamiliar land cover</dt><dd>${pct(h.oa)}% of its area outside the model's tested range</dd>` : ""}
+      </dl>
+      <div class="periods small muted">Other times: <span class="pill ${h.t.am === "trust" || h.t.am === "extrapolated" ? h.t.am : ""}">6 am ${TRUST_TXT[h.t.am]}</span><span class="pill ${h.t.ev === "trust" || h.t.ev === "extrapolated" ? h.t.ev : ""}">7 pm ${TRUST_TXT[h.t.ev]}</span></div></div>`;
+    const facts = h.cc24 == null ? "" : `<dl class="facts"><dt>Canopy</dt><dd>${h.cc19.toFixed(1)}% (2019) to ${h.cc24.toFixed(1)}% (2024)</dd>
+      ${h.gain != null ? `<dt>2019-24</dt><dd>gained ${h.gain.toFixed(2)}%, lost ${h.loss.toFixed(2)}% of land</dd>` : ""}<dt>Size</dt><dd>${h.ha} ha</dd></dl>`;
+    C.innerHTML = `<div class="idrow"><h2 class="mono" style="font-family:var(--mono);font-size:1.5rem">${h.id}</h2><span class="muted small">${h.nb || "outside neighbourhoods"}</span></div>
+      <p class="rec ${rc}">${rt}</p>${rankBlock}${trustBlock}${facts}`;
+  }
+  function list() {
+    const scr = state.screen.slice(0, 2);
+    document.getElementById("list-title").textContent = state.screen === "expansion" ? "Expansion priority set" : "Protection priority set";
+    document.getElementById("list-sub").textContent = `Top ${K} of ${M.eligible} ranked hexagons under the current weights. "Top 10% in" is the share of near-equal weightings that put the hexagon in the set.`;
+    document.getElementById("rows").innerHTML = current.order.slice(0, K).map(id => {
+      const h = byId[id], t = h.t.af;
+      return `<tr data-id="${id}" class="${state.sel === id ? "on" : ""}"><td>${current.rank[id]}</td><td><button type="button" data-id="${id}">${id}</button></td><td>${h.nb || ""}</td>
+        <td>${Math.round(100 * current.score[id])}</td><td>${pct(h[scr].pa)}%</td><td><span class="pill ${t === "caution" ? "" : t}">${TRUST_TXT[t]}</span></td></tr>`;
+    }).join("");
+  }
+  document.getElementById("rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) select(tr.dataset.id); });
+  document.getElementById("cv-redund").textContent = `In the expansion screen, heat, canopy and pavement largely measure the same pattern: dropping heat leaves ${M.screens.expansion.noheat} priorities unchanged. Only ${M.both} hexagons are in both screens' priority sets.`;
+
+  function select(id) { state.sel = id; paint(); card(); list(); }
+  function update(reselect) {
+    compute();
+    M.screens[state.screen].criteria.forEach((c, i) => {
+      const w = state.w[state.screen], tot = w.reduce((a, b) => a + b, 0) || 1;
+      const o = document.getElementById(`o-${c}`); if (o) o.textContent = `${Math.round(100 * w[i] / tot)}%`;
+    });
+    if (reselect || !state.sel) state.sel = current.order[0];
+    paint(); summary(); card(); list();
+  }
+  setSeg("screen", state.screen); setSeg("mode", state.mode);
+  document.getElementById("pattern").checked = state.pattern;
+  buildSliders(); update(true);
+})();
+</script>

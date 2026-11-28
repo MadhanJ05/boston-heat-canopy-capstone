@@ -1,0 +1,782 @@
+<title>Measured or Guessed?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with wider breakouts for the map, diagrams and comparisons. Blue = measured / trusted, orange = estimated / extrapolated, grey = in between, green = trees, everywhere. */
+:root {
+  --bg: #f4f6f7; --card: #ffffff; --fg: #142026; --muted: #56646c; --line: #d6dde1;
+  --measured: #2a78d6; --guessed: #eb6834; --tree: #1d7a3e; --none: #a9b0b6; --caution: #a9b3bb;
+  --measured-soft: #e3eefb; --guessed-soft: #fdebe3; --tree-soft: #e2f1e6; --track: #e6eaed;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171a; --card: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c;
+    --measured: #3987e5; --guessed: #d95926; --tree: #3fa863; --none: #4a5157; --caution: #6f7a82;
+    --measured-soft: #16283d; --guessed-soft: #36201a; --tree-soft: #17291e; --track: #222b30;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171a; --card: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c;
+  --measured: #3987e5; --guessed: #d95926; --tree: #3fa863; --none: #4a5157; --caution: #6f7a82;
+  --measured-soft: #16283d; --guessed-soft: #36201a; --tree-soft: #17291e; --track: #222b30;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 1.0625rem; line-height: 1.6; margin: 0; }
+.page { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: grid; gap: 64px; }
+.col { max-width: 680px; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 80%; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); font-weight: 750; }
+h3 { font-size: 1.2rem; font-weight: 700; font-stretch: 90%; }
+p { margin: 0; }
+.stack { display: grid; gap: 16px; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.25rem; line-height: 1.5; max-width: 660px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.mono { font-family: var(--mono); font-size: 0.88em; }
+.num { font-variant-numeric: tabular-nums; }
+a { color: var(--fg); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--measured); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 9px 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); white-space: nowrap; color: var(--fg); }
+.chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
+.chip.m::before { background: var(--measured); }
+.chip.g::before { background: transparent; border: 2px dashed var(--guessed); width: 7px; height: 7px; }
+.chip.t::before { background: var(--tree); border-radius: 2px; }
+.chip.p::before { background: transparent; border: 2px solid var(--muted); }
+.chip.done::before { background: var(--tree); }
+.chip.live::before { background: var(--measured); }
+.chip.next::before { background: transparent; border: 2px solid var(--muted); width: 7px; height: 7px; }
+
+/* hero */
+.hero { display: grid; gap: 22px; padding-top: 8px; }
+.hero h1 em { font-style: normal; color: var(--guessed); }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+.stat { border-top: 3px solid var(--fg); padding-top: 10px; display: grid; gap: 4px; }
+.stat b { font-family: var(--display); font-stretch: 75%; font-size: 2.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat.m { border-color: var(--measured); } .stat.g { border-color: var(--guessed); }
+.stat span { font-size: 0.92rem; color: var(--muted); }
+
+/* progress tracker: a real sequence, so numbered */
+.track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; counter-reset: st; list-style: none; padding: 0; margin: 0; }
+.track li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 6px; align-content: start; position: relative; counter-increment: st; min-width: 0; }
+.track li::before { content: counter(st); font-family: var(--display); font-stretch: 75%; font-weight: 800; font-size: 1.6rem; line-height: 1; color: var(--muted); }
+.track li.done { border-top: 3px solid var(--tree); }
+.track li.live { border-top: 3px solid var(--measured); }
+.track li.next { border-top: 3px dashed var(--muted); }
+.track h4 { margin: 0; font-size: 0.95rem; line-height: 1.25; }
+.track p { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+.track .code { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; }
+
+/* map */
+.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
+.map-box { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.map-box svg { display: block; width: 100%; height: auto; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; justify-self: start; }
+.seg button { background: transparent; border: 0; padding: 7px 12px; cursor: pointer; font-size: 0.9rem; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.hex { stroke: var(--card); stroke-width: 1.2; cursor: pointer; }
+.hex.measured { fill: var(--measured); fill-opacity: 0.55; }
+.hex.guessed { fill: var(--guessed); fill-opacity: 0.32; }
+.hex.none { fill: url(#hatch); }
+.hex.t-trust { fill: var(--measured); fill-opacity: 0.85; }
+.hex.t-caution { fill: var(--caution); fill-opacity: 0.85; }
+.hex.t-extrapolated { fill: var(--guessed); fill-opacity: 0.85; }
+.hex.t-small { fill: var(--line); }
+.hex:hover, .hex.on { fill-opacity: 1; stroke: var(--fg); stroke-width: 2; }
+.dots { stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; opacity: 0.7; pointer-events: none; fill: none; }
+.hatch-bg { fill: var(--card); } .hatch-line { stroke: var(--none); stroke-width: 2; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.85rem; line-height: 1.4; padding: 8px 10px; border-radius: 6px; max-width: 250px; transform: translate(-50%, calc(-100% - 12px)); }
+.tip b { font-family: var(--mono); font-weight: 500; }
+.legend { display: grid; gap: 14px; }
+.lg { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.sw { width: 22px; height: 22px; border-radius: 4px; margin-top: 2px; display: inline-block; }
+.sw.measured { background: color-mix(in srgb, var(--measured) 55%, var(--card)); }
+.sw.guessed { background: color-mix(in srgb, var(--guessed) 32%, var(--card)); }
+.sw.none { background: repeating-linear-gradient(45deg, var(--none) 0 2px, var(--card) 2px 6px); border: 1px solid var(--line); }
+.sw.trust { background: color-mix(in srgb, var(--measured) 85%, var(--card)); }
+.sw.caution { background: color-mix(in srgb, var(--caution) 85%, var(--card)); }
+.sw.extrap { background: color-mix(in srgb, var(--guessed) 85%, var(--card)); }
+.sw.dot { display: grid; place-items: center; }
+.sw.dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); opacity: .7; }
+.lg b { font-variant-numeric: tabular-nums; }
+.lg p { font-size: 0.92rem; color: var(--muted); }
+details { font-size: 0.92rem; }
+summary { cursor: pointer; color: var(--muted); }
+table { border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; width: 100%; }
+td, th { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+
+/* pipeline lanes */
+.lanes { display: grid; gap: 18px; }
+.lane { display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.lane-head { display: grid; align-content: center; gap: 8px; padding-right: 6px; }
+.lane-head h3 { font-size: 1.35rem; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; position: relative; min-width: 0; }
+.step + .step::before { content: "→"; position: absolute; left: -10px; top: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 1rem; }
+.lane.trees .step { border-top: 3px solid var(--tree); }
+.lane.heat .step.m { border-top: 3px solid var(--measured); }
+.lane.heat .step.g { border-top: 3px dashed var(--guessed); }
+.step h4 { margin: 0; font-size: 0.98rem; font-weight: 700; }
+.step p { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+.step .who { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.merge { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.merge-box { grid-column: 2; border: 2px solid var(--fg); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; background: var(--card); }
+.merge-box .cols { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+.loop { border-left: 4px solid var(--guessed); background: var(--guessed-soft); padding: 16px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; }
+.callout { border-left: 4px solid var(--measured); background: var(--measured-soft); padding: 16px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; }
+
+/* who made what */
+.family { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+.chain { display: grid; gap: 0; align-content: start; }
+.chain-label { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px; }
+.node { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; }
+.node b { font-size: 0.98rem; }
+.node span { font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+.node.trees { border-left: 4px solid var(--tree); }
+.node.heat { border-left: 4px solid var(--guessed); }
+.node.real { border-left: 4px solid var(--measured); }
+.node.copy { border-left: 4px solid var(--muted); }
+.down { text-align: center; color: var(--muted); font-size: 0.82rem; line-height: 1.2; padding: 6px 0; }
+.down::before { content: "↓"; display: block; font-size: 1.1rem; color: var(--fg); }
+.dest { border: 2px solid var(--fg); border-radius: 10px; padding: 14px 16px; background: var(--card); display: grid; gap: 6px; }
+.dest.city { grid-column: 1 / span 2; }
+.dest.ours { border-color: var(--measured); }
+.dest h3 { font-size: 1.15rem; }
+.dest p { font-size: 0.92rem; }
+.equation { font-family: var(--display); font-stretch: 85%; font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 700; line-height: 1.35; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.equation .pill { border-radius: 8px; padding: 4px 12px; border: 1px solid var(--line); background: var(--card); }
+.equation .pill.trees { box-shadow: inset 4px 0 0 var(--tree); }
+.equation .pill.heat { box-shadow: inset 4px 0 0 var(--guessed); }
+
+/* compare */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.side { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 16px; align-content: start; }
+.side.ours { border: 2px solid var(--measured); }
+.side h3 { font-size: 1.5rem; }
+.kv { display: grid; gap: 12px; margin: 0; }
+.kv div { display: grid; gap: 2px; }
+.kv dt { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.kv dd { margin: 0; font-size: 0.97rem; }
+.src { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 6px; }
+.src h4 { margin: 0; font-size: 1rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.src p { font-size: 0.92rem; color: var(--muted); }
+.yes::before { content: "✓ "; color: var(--tree); font-weight: 700; }
+.no::before { content: "✗ "; color: var(--guessed); font-weight: 700; }
+ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.analogy { font-size: 1.15rem; max-width: 760px; }
+
+/* fair test sketches */
+.tests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.test { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; }
+.test svg { width: 100%; height: auto; display: block; }
+.kept { fill: var(--measured); }
+.hidden { fill: var(--card); stroke: var(--guessed); stroke-width: 2.5; }
+.road { stroke: var(--line); stroke-width: 10; stroke-linecap: round; fill: none; }
+.wall { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; }
+.verdict { font-family: var(--display); font-stretch: 80%; font-size: 1.3rem; font-weight: 750; }
+
+/* simple bar charts (HTML, drawn to scale from data) */
+.bars { display: grid; gap: 8px; }
+.brow { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 0.92rem; }
+.brow .lab { min-width: 0; overflow-wrap: anywhere; }
+.brow .trk { height: 16px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.brow .fill { height: 100%; border-radius: 3px; }
+.brow .val { font-family: var(--mono); font-size: 0.84rem; text-align: right; }
+.fill.m { background: var(--measured); } .fill.g { background: var(--guessed); } .fill.c { background: var(--caution); } .fill.t { background: var(--tree); } .fill.k { background: var(--fg); }
+.chartcard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.chartcard h3 { font-size: 1.15rem; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.big { font-family: var(--display); font-stretch: 75%; font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.ruler { display: flex; height: 34px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.ruler i { display: block; height: 100%; }
+.stack3 { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.stack3 i { display: block; height: 100%; }
+.keyrow { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84rem; color: var(--muted); }
+.keyrow span { display: inline-flex; gap: 6px; align-items: center; }
+.keyrow i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+/* findings list */
+.finds { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.finds li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+.finds li:last-child { border-bottom: 1px solid var(--line); }
+.finds .claim { font-weight: 600; }
+.finds .truth .muted { display: block; font-size: 0.9rem; margin-top: 4px; }
+
+/* presentation points */
+.points { display: grid; gap: 14px; }
+.point { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; }
+.point h3 { grid-column: 1 / -1; font-size: 1.2rem; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.point dl { margin: 0; display: grid; gap: 10px; }
+.point dt { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.point dd { margin: 0; font-size: 0.95rem; }
+.ask { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 12px; font-size: 0.98rem; }
+.ask::before { content: "Ask: "; font-weight: 700; }
+.badge { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; border: 1px solid currentColor; font-weight: 500; }
+.badge.v { color: var(--tree); } .badge.q { color: var(--muted); } .badge.n { color: var(--measured); }
+.tone { border-left: 4px solid var(--measured); background: var(--measured-soft); padding: 16px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; }
+.tone ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--card); display: grid; gap: 10px; align-content: start; }
+.box ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.part { border-top: 2px solid var(--fg); padding-top: 14px; }
+footer { border-top: 1px solid var(--line); padding-top: 20px; font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
+footer p { overflow-wrap: anywhere; }
+
+@media (max-width: 960px) { .track { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .map-wrap { grid-template-columns: 1fr; }
+  .lane { grid-template-columns: 1fr; }
+  .step + .step::before { content: "↓"; left: 50%; top: -10px; }
+  .lane .step + .step { margin-top: 8px; }
+  .merge { grid-template-columns: 1fr; } .merge-box { grid-column: 1; }
+  .compare, .tests, .two, .duo, .trio { grid-template-columns: 1fr; }
+  .finds li { grid-template-columns: 1fr; gap: 6px; }
+  .family { grid-template-columns: 1fr; } .dest.city { grid-column: 1; }
+  .point { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .track { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brow { grid-template-columns: minmax(90px, 120px) minmax(0, 1fr) 52px; } }
+@media (prefers-reduced-motion: no-preference) { .hex { transition: fill-opacity .15s; } }
+</style>
+
+<main class="page">
+
+  <header class="hero">
+    <p class="eyebrow">ALY6980 capstone · Boston heat &amp; tree canopy · progress explainer, updated 26 October 2026</p>
+    <h1>Measured or <em>guessed</em>?</h1>
+    <p class="lede">Boston publishes heat numbers for every part of the city. Volunteers measured only a thin web of streets, and a computer program estimated the rest. We tested how good those estimates are away from the streets, labelled every hexagon by how far its heat number can be trusted, and built a screening tool that shows that label next to every priority.</p>
+    <div class="stat-row">
+      <div class="stat m"><b class="num">57,000</b><span>real thermometer readings, taken from cars on 29 and 30 July 2019</span></div>
+      <div class="stat m"><b class="num">0.5%</b><span>of the mapped area had a reading in it</span></div>
+      <div class="stat g"><b class="num" id="s-fair">0.95 → 0.09</b><span>accuracy of the 3 pm heat model: on the vendor's easy test, then on the fair test</span></div>
+      <div class="stat g"><b class="num">2</b><span>whole neighbourhoods, East Boston and Charlestown, never measured at any time of day</span></div>
+    </div>
+  </header>
+
+  <section class="stack">
+    <p class="eyebrow">Where we are</p>
+    <h2>Five of seven steps done, the dashboard prototype is live</h2>
+    <ol class="track">
+      <li class="done"><span class="code">Stage 1</span><h4>Get and check the data</h4><p>Three sources downloaded, joined and audited. Memos still to write.</p><span class="chip done">done</span></li>
+      <li class="done"><span class="code">Stage 2B</span><h4>Fair test of the heat map</h4><p>Rebuilt the heat model and hid whole areas.</p><span class="chip done">done</span></li>
+      <li class="done"><span class="code">Stage 3</span><h4>Trust label per hexagon</h4><p>Trust, caution or extrapolated, for all 682.</p><span class="chip done">done</span></li>
+      <li class="done"><span class="code">Stage 2A</span><h4>Trees vs heat model</h4><p>How heat lines up with trees and pavement, and the circle measured.</p><span class="chip done">done</span></li>
+      <li class="done"><span class="code">Stage 2C</span><h4>Canopy change</h4><p>What was gained and lost, 2019 to 2024.</p><span class="chip done">done</span></li>
+      <li class="live"><span class="code">Stage 4</span><h4>Screening dashboard</h4><p>Prototype online. Census context waits on an API key.</p><span class="chip live">prototype</span></li>
+      <li class="next"><span class="code">Final</span><h4>Report and presentation</h4><p>Memos, written report, 15-minute talk.</p><span class="chip next">next</span></li>
+    </ol>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Where the cars actually went</p>
+    <h2>The heat map covers everything. The readings cover the streets.</h2>
+    <p class="col">Each hexagon is about 25 hectares, roughly 35 soccer fields. Switch between where the afternoon readings fell and how far each hexagon's 3 pm heat value can be trusted. Hover or tap a hexagon for its numbers.</p>
+    <div class="seg" id="mapmode" role="group" aria-label="Map shows">
+      <button type="button" id="mm-cov" data-v="cov" aria-pressed="true">Where the readings are</button>
+      <button type="button" id="mm-trust" data-v="trust" aria-pressed="false">How far to trust it (3 pm)</button>
+    </div>
+    <div class="map-wrap">
+      <div class="map-box" id="mapbox">
+        <svg id="map" role="img" aria-label="Map of Boston's 682 hexagons"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend-cov">
+        <div class="lg"><span class="sw measured"></span><div><b id="c-measured"></b> hexagons with at least one real reading inside<p>The heat value here is still the computer's estimate, but a thermometer passed through.</p></div></div>
+        <div class="lg"><span class="sw guessed"></span><div><b id="c-guessed"></b> hexagons with a heat value but no reading inside<p>The number is filled in by the computer. Some are close to a route, some are kilometres away.</p></div></div>
+        <div class="lg"><span class="sw none"></span><div><b id="c-none"></b> hexagons with heat shown as 0°F<p>Outside the computer's map, mostly the Harbor Islands. "0" means no data, not cold.</p></div></div>
+        <div class="lg"><span class="sw dot"></span><div>Afternoon readings<p>Every second reading drawn. Dots outside the hexagons are in Cambridge and Brookline.</p></div></div>
+      </div>
+      <div class="legend" id="legend-trust" hidden>
+        <div class="lg"><span class="sw trust"></span><div><b id="c-trust"></b> trust<p>Close enough to real readings that the model removes at least half of the error you would make using the citywide average.</p></div></div>
+        <div class="lg"><span class="sw caution"></span><div><b id="c-caution"></b> caution<p>Removes 20 to 50% of that error. Partly supported.</p></div></div>
+        <div class="lg"><span class="sw extrap"></span><div><b id="c-extrapolated"></b> extrapolated<p>Removes under 20%. Barely better than guessing the city average.</p></div></div>
+        <div class="lg"><span class="sw none"></span><div><b id="c-nodata"></b> no data, plus <span id="c-small"></span> slivers too small to assess</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">How the City's canopy dataset is made</p>
+    <h2>Two separate recipes, poured into one table</h2>
+    <p class="col">The sponsor's dataset on Analyze Boston looks like one spreadsheet with a row per hexagon. It is really two very different products glued together. The tree columns are mapped from pictures of the whole city. The heat columns are estimates grown from a few streets.</p>
+    <div class="lanes">
+      <div class="lane trees">
+        <div class="lane-head"><h3>Tree &amp; land columns</h3><span class="chip t">seen from above</span></div>
+        <div class="step"><span class="who">Inputs</span><h4>Aerial photos and laser scans</h4><p>2018 federal aerial photos (NAIP), 2019 City aerial photos, and 2019 LiDAR, a laser scan from an aircraft that measures height.</p></div>
+        <div class="step"><span class="who">University of Vermont lab</span><h4>Every tiny square gets a label</h4><p>The whole city is cut into squares under a foot wide. Each one is labelled as one of 7 types: tree, grass, soil, water, building, road, other paving.</p></div>
+        <div class="step"><span class="who">Repeated for 2024</span><h4>Compare the two years</h4><p>Lining up the 2019 and 2024 versions shows where canopy was gained, lost, or stayed.</p></div>
+        <div class="step"><span class="who">Per hexagon</span><h4>Count the squares</h4><p>Add up each type inside each hexagon. You get canopy %, gain, loss, and land cover %.</p></div>
+      </div>
+      <div class="lane heat">
+        <div class="lane-head"><h3>Heat columns</h3><span class="chip g">estimated</span></div>
+        <div class="step m"><span class="who">Volunteers · Museum of Science</span><h4>Drive with thermometers</h4><p>Cars drove set routes at 6 am, 3 pm and 7 pm, recording temperature and humidity every second. About 57,000 readings, on streets only.</p></div>
+        <div class="step g"><span class="who">CAPA Strategies</span><h4>Teach a program to fill gaps</h4><p>A random forest program learns how the readings relate to satellite pictures of trees, roofs and pavement nearby.</p></div>
+        <div class="step g"><span class="who">CAPA Strategies</span><h4>Paint the whole map</h4><p>The program estimates the temperature for every 10 m square, including rooftops, parks and places no car went.</p></div>
+        <div class="step g"><span class="who">City of Boston</span><h4>Average per hexagon</h4><p>The City averages the painted map inside each hexagon. We checked: the published heat values match these averages to 0.002°F.</p></div>
+      </div>
+      <div class="merge">
+        <div class="merge-box">
+          <h3>The table everyone analyzes: 682 hexagons</h3>
+          <p>One row per hexagon. Tree columns from the top recipe, heat columns from the bottom one. Heat exists for 2019 only. The City never redid the heat model for 2024.</p>
+          <p class="cols">Can_P · Gain · Loss · Build_P · Road_P … &nbsp;+&nbsp; Mean_am_T_ · Mean_p2_T_ · Mean_ev_T_ …</p>
+        </div>
+      </div>
+    </div>
+    <div class="loop col">
+      <h3>Why this matters: the circle</h3>
+      <p>The heat program used pictures of trees and pavement to make its estimates. So when someone puts heat and trees side by side in this table and finds "more trees, cooler", part of that pattern was built into the heat numbers to begin with. We measured how big that effect is; see "The circle, measured" below.</p>
+    </div>
+  </section>
+
+  <section class="stack" id="who-made-what">
+    <p class="eyebrow">Who made what</p>
+    <h2>Where every piece of the City's dataset came from</h2>
+    <div class="equation" aria-label="Canopy Change Assessment equals University of Vermont tree map plus averages of CAPA heat maps.">
+      <span>Canopy Change Assessment</span><span>=</span>
+      <span class="pill trees">UVM tree map</span><span>+</span>
+      <span class="pill heat">averages of CAPA's heat maps</span>
+    </div>
+    <p class="col">NOAA's OSF archive is <b>not</b> one of the ingredients. It is a separate public shelf where a copy of CAPA's files was posted in August 2020. The City's dataset never cites it. We use it because it is the only place the raw street readings are available.</p>
+    <div class="family">
+      <div class="chain">
+        <span class="chain-label">Branch 1 · trees and land</span>
+        <div class="node"><b>Boston Parks &amp; Recreation</b><span>Commissions and pays for the work</span></div>
+        <div class="down">hires</div>
+        <div class="node trees"><b>University of Vermont Spatial Analysis Lab</b><span>Maps every tree, roof and road from photos and laser scans, 2019 and 2024</span></div>
+        <div class="down">delivers</div>
+        <div class="node trees"><b>Tree &amp; land cover maps</b><span>Canopy %, gain, loss, 7 land types</span></div>
+        <div class="down">goes into the City's dataset</div>
+      </div>
+      <div class="chain">
+        <span class="chain-label">Branch 2 · heat</span>
+        <div class="node real"><b>Museum of Science + Northeastern's Helmuth Lab</b><span>Organise the July 2019 volunteer drive (credited by the City)</span></div>
+        <div class="down">sensor data sent to</div>
+        <div class="node heat"><b>CAPA Strategies</b><span>Turns 57,000 street readings into six citywide heat maps with a computer model</span></div>
+        <div class="down">maps reach the City<br>(route not documented)</div>
+        <div class="node heat"><b>City averages each map per hexagon</b><span>Six heat columns. Matches the OSF maps to 0.002°F, so it is the same maps.</span></div>
+        <div class="down">goes into the City's dataset</div>
+      </div>
+      <div class="chain">
+        <span class="chain-label">Side branch · public copy</span>
+        <div class="node heat"><b>Same CAPA files</b><span>Readings and maps from the 2019 campaign</span></div>
+        <div class="down">posted in 2020 by</div>
+        <div class="node copy"><b>NOAA heat.gov → OSF archive</b><span>A public download shelf. Not cited by the City's dataset.</span></div>
+        <div class="down">downloaded by</div>
+        <div class="node real"><b>Us</b><span>The only route to the raw street readings, which the City's table does not include</span></div>
+        <div class="down">used to grade the City's heat columns</div>
+      </div>
+      <div class="dest city"><h3>Canopy Change Assessment on Analyze Boston</h3><p>Branch 1 and Branch 2 joined on the same 682 hexagons. Published December 2025. Tree data for 2019 and 2024. Heat for July 2019 only.</p></div>
+      <div class="dest ours"><h3>Our capstone</h3><p>Takes the City's table as required, then checks its heat columns against the raw readings.</p></div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Sponsor's required data vs what we added</p>
+    <h2>We kept the City's table, and added a way to grade it</h2>
+    <p class="analogy">Think of the City's table as a weather forecast map, and the car readings as the thermometers people actually checked. The forecast is useful. We wanted to know how far you can trust it, and where.</p>
+    <div class="compare">
+      <article class="side">
+        <span class="eyebrow">Required by the sponsor</span>
+        <h3>Analyze Boston canopy data</h3>
+        <dl class="kv">
+          <div><dt>What it is</dt><dd>One table of 682 hexagons (plus tracts and other areas). Tree and land cover for 2019 and 2024. Heat for July 2019.</dd></div>
+          <div><dt>Heat columns are</dt><dd><span class="chip g">estimated</span> averages of CAPA's painted map</dd></div>
+          <div><dt>Tree columns are</dt><dd><span class="chip t">seen from above</span> counted from photos and laser scans</dd></div>
+          <div><dt>Status</dt><dd>Downloaded, checksummed, audited, cleaned</dd></div>
+        </dl>
+        <div class="src"><h4>It can answer</h4><ul class="plain small">
+          <li class="yes">How do heat values line up with canopy and land cover?</li>
+          <li class="yes">How much canopy was gained or lost, and where?</li>
+          <li class="yes">Which hexagons rank high for planting or protection?</li></ul></div>
+        <div class="src"><h4>It cannot answer on its own</h4><ul class="plain small">
+          <li class="no">How accurate is each heat value?</li>
+          <li class="no">Which hexagons were actually measured?</li>
+          <li class="no">Is the tree/heat link real, or partly an echo of the program?</li></ul></div>
+      </article>
+      <article class="side ours">
+        <span class="eyebrow">What we added</span>
+        <h3>The answer key and the ingredients</h3>
+        <div class="src" style="border-top:0;padding-top:0"><h4>Heat Watch raw readings <span class="chip m">measured</span></h4>
+          <p>The 57,000 car readings and CAPA's six painted maps, from NOAA's archive (OSF). The answer key: real temperatures at real spots.</p></div>
+        <div class="src"><h4>Sentinel-2 satellite images <span class="chip done">done</span></h4>
+          <p>Free European satellite pictures from 27 July 2019, two days before the drive, 10 m detail, ten colour bands, the kind CAPA describes. We used them to rebuild a copy of the heat program so we could test it fairly.</p></div>
+        <div class="src"><h4>What it let us answer</h4><ul class="plain small">
+          <li class="yes">How wrong is the heat map in places nobody drove?</li>
+          <li class="yes">How quickly does accuracy drop with distance from a driven street?</li>
+          <li class="yes">A trust label for every hexagon, carried into the screening tool</li></ul></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="part"><p class="eyebrow">What we found</p><h2>Eight findings, one picture each</h2></div>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 1 · the fair test</p>
+    <h2>CAPA graded its own homework with the answers showing</h2>
+    <p class="col">CAPA reported 96 to 98% accuracy by hiding a random 30% of readings and asking the program to predict them. Cars record a reading every second, so every hidden reading had an unhidden neighbour about 10 metres away. The sponsor's brief asks for the harder version: hide whole areas. We rebuilt the program the way CAPA describes it and ran both tests.</p>
+    <div class="tests">
+      <div class="test">
+        <h3>Random hide: CAPA's way</h3>
+        <svg id="test-random" viewBox="0 0 400 200" role="img" aria-label="Dots along streets with random dots hidden, each next to a visible one"></svg>
+        <p class="small muted">Hidden readings (hollow) always sit beside visible ones (solid). Predicting them is easy.</p>
+        <p class="verdict" id="v-random"></p>
+      </div>
+      <div class="test">
+        <h3>Area hide: the brief's way</h3>
+        <svg id="test-area" viewBox="0 0 400 200" role="img" aria-label="Dots along streets with an entire right-hand area hidden"></svg>
+        <p class="small muted">A whole area is hidden. The program has to predict a place it has never seen, which is what the map does for most of Boston.</p>
+        <p class="verdict" id="v-area"></p>
+      </div>
+    </div>
+    <div class="duo">
+      <div class="chartcard">
+        <h3>Afternoon (3 pm): share of temperature differences the model gets right</h3>
+        <div class="bars" id="bars-fair"></div>
+        <p class="small muted">The bigger the hidden areas, the further the model has to reach. A typical spot on CAPA's map is about 1 km from a reading, which is what the 4 km test reproduces.</p>
+      </div>
+      <div class="chartcard">
+        <h3>The random test can't tell a smart model from copying a neighbour</h3>
+        <div class="bars" id="bars-copy"></div>
+        <p class="small muted">"Copy the nearest reading" just reuses the closest unhidden reading, about 9 m away. It scores as well as the satellite-powered model on CAPA's test.</p>
+        <div class="tablewrap"><table id="tbl-fair"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 2 · distance</p>
+    <h2>Accuracy fades fast with distance from a driven street</h2>
+    <p class="col">The fair test also shows how much the model helps at each distance from the nearest reading, compared with simply guessing the citywide average. The bar below is all of Boston, split by how far each spot is from a 3 pm reading.</p>
+    <div class="chartcard">
+      <div class="ruler" id="ruler" role="img" aria-label="Boston's area split by distance to the nearest afternoon reading"></div>
+      <div class="keyrow"><span><i style="background:var(--measured)"></i>model removes 50%+ of the error</span><span><i style="background:var(--caution)"></i>20 to 50%</span><span><i style="background:var(--guessed)"></i>under 20%</span></div>
+      <div class="tablewrap"><table id="tbl-ruler"></table></div>
+      <p class="small"><b id="ruler-sum"></b></p>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 3 · the afternoon is noisy</p>
+    <h2>At 3 pm, the same car disagrees with itself</h2>
+    <p class="col">We rebuilt each car's route from the second-by-second points. When a car came back to the same spot a few minutes later, how different was its reading? In the morning and evening, barely. In the afternoon, by about 1.5°F, so the air at street level was changing minute to minute (sun, shade, rising warm air). It is not one faulty sensor, because the same car disagrees with itself.</p>
+    <div class="chartcard">
+      <h3>Same car, same spot, a few minutes later: typical difference</h3>
+      <div class="bars" id="bars-noise"></div>
+      <p class="small muted">This is why CAPA's map matching every reading to 0.1°F is a warning sign, not a strength: the thermometers themselves are only good to about ±1.5°F at 3 pm.</p>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 4 · coverage by neighbourhood</p>
+    <h2>Two neighbourhoods were never measured at all</h2>
+    <p class="col"><b>East Boston and Charlestown have no readings at any time of day</b>, yet the City's table gives every one of their hexagons six heat values. Elsewhere, coverage at 3 pm is uneven. The bars show the share of each neighbourhood's area whose afternoon heat value is extrapolated.</p>
+    <div class="chartcard">
+      <div class="bars" id="bars-nbh"></div>
+      <p class="small muted">Fenway/Longwood was driven in the morning and evening but skipped in the afternoon. Whether thinner coverage lines up with particular communities is the next check, once census data is in.</p>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 5 · the circle, measured</p>
+    <h2>The "more trees, cooler" pattern is cleanest where nobody measured</h2>
+    <p class="col">Inside CAPA's own afternoon map, we compared the map on the driven streets with the map away from them, in the same hexagons, each described by its own land cover. Away from the streets, land cover explains far more of the map. Where the program had no thermometer, its values are mostly land cover re-expressed.</p>
+    <div class="chartcard">
+      <h3>How much of the map's pattern land cover explains</h3>
+      <div class="bars" id="bars-circle"></div>
+      <p class="small muted" id="circle-note"></p>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 6 · trees, grass and pavement</p>
+    <h2>In the published heat values, any green beats pavement, and trees barely beat grass</h2>
+    <p class="col">Across the hexagons, more pavement goes with hotter afternoon values. Swapping pavement for trees or for grass both go with cooler values; trees versus grass makes almost no difference once neighbouring hexagons are taken into account. A likely reason: the satellite pictures behind the heat model see "green" and cannot tell a tree from a lawn. These are associations in modeled data, not proof that trees cool.</p>
+    <div class="trio" id="trio-assoc"></div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 7 · canopy change</p>
+    <h2>A small net gain hides a lot of churn</h2>
+    <div class="duo">
+      <div class="chartcard">
+        <h3>2019 to 2024, citywide</h3>
+        <div class="bars" id="bars-canopy"></div>
+        <p class="small" id="canopy-note"></p>
+      </div>
+      <div class="chartcard">
+        <h3>Why "percentage change" misleads</h3>
+        <p class="big" id="af13-rel"></p>
+        <p id="af13-note"></p>
+        <p class="small muted" id="relpp-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">Finding 8 · the screening tool</p>
+    <h2>Two screens, and most top priorities rest on modeled heat</h2>
+    <p class="col">The dashboard has two screens. <b>Expansion</b> asks where adding canopy matters most (hot, little canopy, lots of pavement). <b>Protection</b> asks where canopy is being lost. Each shows a top-10% priority set, how stable it is when the weights change, and the trust label of every hexagon in it.</p>
+    <div class="duo" id="duo-screen"></div>
+    <p class="callout col">Open the prototype: <a href="https://claude.ai/artifact/9YWqfH84vLQrwm9GPdRvpq">Boston Canopy Screen</a>. Move the weight sliders, switch screens, and click any hexagon for a plain-language recommendation.</p>
+  </section>
+
+  <section class="stack">
+    <p class="eyebrow">What the paperwork gets wrong</p>
+    <h2>Five things caught in the documents</h2>
+    <p class="col muted">Each was checked directly against the data files.</p>
+    <ol class="finds">
+      <li><p class="claim">CAPA's report: "the maximum heat measured was 102.3°F"</p><p class="truth">102.3°F is the computer's highest estimate. The highest real reading was 102.6°F. The report's whole temperature table is the painted map, not the readings.</p></li>
+      <li><p class="claim">City data dictionary: the afternoon heat column is "the average of all times"</p><p class="truth">It is 3 to 4 pm only. Typical value 91.2°F, while a true all-day average would be about 83.6°F.<span class="muted">Anyone who trusts the dictionary mislabels the hottest hour as a daily average.</span></p></li>
+      <li><p class="claim">37 hexagons show a heat value of 0°F</p><p class="truth">They are outside the computer's map, mostly the Harbor Islands. Zero means "no data".<span class="muted">Left in, they pull the citywide afternoon average down by about 5°F.</span></p></li>
+      <li><p class="claim">City data dictionary: areas are in acres</p><p class="truth">They are in square feet. A full hexagon is 2,690,978 sq ft, which is exactly 25 hectares.</p></li>
+      <li><p class="claim">The painted map matches the street readings almost perfectly</p><p class="truth">True, to within about 0.1°F, which is finer than the thermometers themselves. The program memorised those exact readings, so this says nothing about the other 99.5% of the map.</p></li>
+    </ol>
+  </section>
+
+  <section class="stack" id="presentation">
+    <p class="eyebrow">For the final presentation</p>
+    <h2>Seven points we can put to the City, with evidence</h2>
+    <p class="col">Badges: <span class="badge v">verified</span> checked directly in the data, <span class="badge q">open question</span> we can ask but cannot answer ourselves.</p>
+    <div class="points">
+      <article class="point">
+        <h3>The heat columns are estimates, but nothing in the dataset says so <span class="badge v">verified</span></h3>
+        <dl><div><dt>The City says</dt><dd>Heat metrics are "mean values of each Heat Watch program dataset", created by the Museum of Science and the Helmuth Lab.</dd></div></dl>
+        <dl><div><dt>The files show</dt><dd>The values are averages of CAPA's computer-made maps (match to 0.002°F). Only about 0.5% of the mapped area had a real reading. CAPA is not credited as the modeller.</dd></div></dl>
+        <p class="ask">Would the City add a "modeled" label and a coverage flag (our trust label is one option) to the heat fields?</p>
+      </article>
+      <article class="point">
+        <h3>How accurate is the heat map where nobody drove? <span class="badge v">verified</span></h3>
+        <dl><div><dt>The vendor says</dt><dd>CAPA reports 96 to 98% accuracy, tested by hiding a random 30% of readings.</dd></div></dl>
+        <dl><div><dt>The fair test shows</dt><dd id="pt-fair"></dd></div></dl>
+        <p class="ask">Given that gap, how should planners weigh heat values in hexagons far from any driven route?</p>
+      </article>
+      <article class="point">
+        <h3>East Boston and Charlestown were never measured <span class="badge v">verified</span></h3>
+        <dl><div><dt>The table shows</dt><dd>Six heat values for every hexagon in both neighbourhoods, looking just as precise as everywhere else.</dd></div></dl>
+        <dl><div><dt>The files show</dt><dd>No Heat Watch reading in either neighbourhood, morning, afternoon or evening. Every value there is the model's extrapolation.</dd></div></dl>
+        <p class="ask">Should these neighbourhoods be first in line for the next measurement campaign before heat drives decisions there?</p>
+      </article>
+      <article class="point">
+        <h3>The afternoon column is described as an all-day average <span class="badge v">verified</span></h3>
+        <dl><div><dt>The City says</dt><dd><span class="mono">Mean_p2_T_</span> = "Average temperature of all times (6 am, 3 pm, 7 pm)".</dd></div></dl>
+        <dl><div><dt>The files show</dt><dd>It is the 3 to 4 pm map only. Typical value 91.2°F. A real all-day average would be about 83.6°F.</dd></div></dl>
+        <p class="ask">The dictionary says the Urban Forest Plan priority zones were based partly on heat. Which heat field went into them, and was it read as a daily average?</p>
+      </article>
+      <article class="point">
+        <h3>37 hexagons show 0°F <span class="badge v">verified</span></h3>
+        <dl><div><dt>The City says</dt><dd>Nothing. The zeros are not explained.</dd></div></dl>
+        <dl><div><dt>The files show</dt><dd>All 37 lie outside CAPA's map, mostly the Harbor Islands. Zero means "no data". Left in, they pull the citywide 3 pm average down by about 5°F.</dd></div></dl>
+        <p class="ask">Can these be published as blank (no data) instead of 0?</p>
+      </article>
+      <article class="point">
+        <h3>Units and one formula don't match the dictionary <span class="badge v">verified</span></h3>
+        <dl><div><dt>The City says</dt><dd>Areas are in acres. Net change is "the sum of gain, loss, and no change".</dd></div></dl>
+        <dl><div><dt>The files show</dt><dd>Areas are in square feet (a full hexagon is 2,690,978 sq ft = 25 ha). Net change is gain minus loss, exactly.</dd></div></dl>
+        <p class="ask">Can the dictionary be corrected? Anyone converting "acres" would be off by a factor of 43,560.</p>
+      </article>
+      <article class="point">
+        <h3>Which version of the afternoon map did the City use? <span class="badge q">open question</span></h3>
+        <dl><div><dt>What we know</dt><dd>CAPA's afternoon readings were re-merged on 20 Sept 2019 from two inputs (file name "p2"). The City's column is also called "p2". Our check matches the OSF version.</dd></div></dl>
+        <dl><div><dt>What we don't know</dt><dd>How the City received the maps, and whether anyone reviewed the revision. The CAPA report never mentions it.</dd></div></dl>
+        <p class="ask">Is there a record of where the heat files came from and which version was used?</p>
+      </article>
+    </div>
+    <div class="tone col">
+      <h3>How to raise these</h3>
+      <ul class="small">
+        <li>Ask, don't accuse. Each point is a documentation or coverage gap, not proof that anyone's conclusions are wrong.</li>
+        <li>Give credit first. The City's dictionary openly says heat was not updated for 2024, and the canopy work is thorough.</li>
+        <li>Stay in scope. We don't claim the tree/heat link is false. We measured how much of it the heat model may have built in.</li>
+        <li>Bring the receipt. Each verified point traces to a script and a number in our findings file.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="box">
+      <h3>What we will not claim</h3>
+      <ul class="small">
+        <li>That trees cause cooling</li>
+        <li>Anything about health</li>
+        <li>Any institutional affiliation</li>
+        <li>That our work beats any official system</li>
+      </ul>
+      <p class="small muted">These limits come from the sponsor's brief. We describe how well a model agrees with the measurements it was built from, and where.</p>
+    </div>
+    <div class="box">
+      <h3>Decided, and still open</h3>
+      <ul class="small">
+        <li><b>Decided:</b> Sentinel-2 imagery; Python throughout; afternoon (3 pm) as the main heat measure; two screens; an interactive web page; rank only hexagons at least half full size.</li>
+        <li><b>Waiting:</b> a free Census API key, for the equity check and the census overlay.</li>
+        <li><b>Draft calls to confirm:</b> trust cut-offs (50% and 20%); "no reading inside means at most caution"; the 10% priority set size.</li>
+        <li><b>Still to look at:</b> two small clusters of readings with an odd "case" flag (21 morning, 136 evening).</li>
+        <li><b>To write:</b> provenance memo, data audit memo, report, presentation.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Sources: City of Boston Parks and Recreation, Canopy Change Assessment, Analyze Boston (data.boston.gov/dataset/tree-canopy-change-assessment), data dictionary published December 2025. CAPA/NIHHIS (2020), Heat Watch Campaigns (2019), OSF (osf.io/tdsy7). CAPA Strategies, Heat Watch Boston final report (4 Oct 2019). Sentinel-2 L2A, 27 July 2019 (Earth Search, AWS).</p>
+    <p>Draft, updated 26 October 2026. Every number on this page is read from the project's output files by scripts/25_build_explainer.py; details are in docs/session_01_findings.md.</p>
+  </footer>
+</main>
+
+<script>
+const MAP = __MAP_DATA__;
+const STATS = __STATS__;
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const pct = x => Math.round(100 * x) + "%";
+  const TR = { trust: "trust", caution: "caution", extrapolated: "extrapolated", "no data": "no data", "too small": "too small" };
+
+  // ---------------- map
+  const svg = $("map");
+  svg.setAttribute("viewBox", `0 0 ${MAP.w} ${MAP.h}`);
+  svg.innerHTML = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="7" height="7"></rect><line class="hatch-line" x1="0" y1="0" x2="0" y2="7"></line></pattern></defs>`;
+  const g = document.createElementNS(NS, "g"); svg.appendChild(g);
+  const dots = document.createElementNS(NS, "path"); dots.setAttribute("d", MAP.dots); dots.setAttribute("class", "dots");
+  svg.appendChild(dots);
+  const tip = $("tip"), box = $("mapbox");
+  const COV = { measured: "Reading inside", guessed: "No reading inside", none: "Outside the model's map" };
+  let mode = "cov", current = null;
+  const paths = MAP.hex.map(h => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", h.d);
+    p.setAttribute("tabindex", "0");
+    p.setAttribute("aria-label", `Hexagon ${h.id}`);
+    const show = evt => {
+      if (current) current.classList.remove("on"); current = p; p.classList.add("on");
+      const heat = h.t == null ? "no value (shown as 0°F)" : `${h.t}°F`;
+      const reach = h.n > 0 ? `${h.n.toLocaleString()} afternoon readings inside` : (h.km != null ? `typical spot ${h.km} km from a reading` : "no readings");
+      const trust = h.tr === "no data" ? "" : `<br>Heat trust: ${TR[h.tr]}${h.sk != null ? ` (removes ${pct(h.sk)} of the error)` : ""}`;
+      tip.innerHTML = `<b>${h.id}</b> · ${h.nb || "outside neighbourhoods"}<br>${COV[h.c]} · 3 pm heat ${heat}<br>${reach}${trust}`;
+      tip.hidden = false;
+      const r = box.getBoundingClientRect();
+      let x, y;
+      if (evt && evt.clientX != null) { x = evt.clientX - r.left; y = evt.clientY - r.top; }
+      else { const bb = p.getBoundingClientRect(); x = bb.left + bb.width / 2 - r.left; y = bb.top - r.top; }
+      tip.style.left = Math.max(130, Math.min(r.width - 130, x)) + "px"; tip.style.top = Math.max(100, y) + "px";
+    };
+    const hide = () => { tip.hidden = true; if (current) current.classList.remove("on"); current = null; };
+    p.addEventListener("pointermove", show); p.addEventListener("pointerleave", hide);
+    p.addEventListener("focus", () => show()); p.addEventListener("blur", hide);
+    g.appendChild(p);
+    return [p, h];
+  });
+  function paint() {
+    paths.forEach(([p, h]) => {
+      let cls = "hex ";
+      if (mode === "cov") cls += h.c;
+      else cls += h.tr === "no data" ? "none" : h.tr === "too small" ? "t-small" : `t-${h.tr}`;
+      p.setAttribute("class", cls);
+    });
+    dots.style.display = mode === "cov" ? "" : "none";
+    $("legend-cov").hidden = mode !== "cov"; $("legend-trust").hidden = mode !== "trust";
+    document.querySelectorAll("#mapmode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === mode));
+    svg.setAttribute("aria-label", mode === "cov" ? "Map of Boston's hexagons colored by whether an afternoon reading falls inside, with readings as dots" : "Map of Boston's hexagons colored by the trust label of their afternoon heat value");
+  }
+  document.querySelectorAll("#mapmode button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.v; paint(); }));
+  ["measured", "guessed", "none"].forEach(k => { $("c-" + k).textContent = (MAP.counts[k] || 0).toLocaleString(); });
+  ["trust", "caution", "extrapolated"].forEach(k => { $("c-" + k).textContent = (MAP.trust_counts[k] || 0).toLocaleString(); });
+  $("c-nodata").textContent = MAP.trust_counts["no data"] || 0; $("c-small").textContent = MAP.trust_counts["too small"] || 0;
+  paint();
+
+  // ---------------- fair test sketches
+  function sketch(id, hiddenFn) {
+    const s = $(id), streets = [40, 100, 160];
+    let html = streets.map(y => `<line class="road" x1="16" y1="${y}" x2="384" y2="${y}"></line>`).join("");
+    html += `<line class="road" x1="130" y1="30" x2="130" y2="170"></line><line class="road" x1="290" y1="30" x2="290" y2="170"></line>`;
+    if (id === "test-area") html += `<line class="wall" x1="210" y1="12" x2="210" y2="188"></line>`;
+    const pts = [];
+    streets.forEach(y => { for (let x = 24; x <= 376; x += 22) pts.push([x, y]); });
+    [130, 290].forEach(x => { [62, 78, 122, 138].forEach(y => pts.push([x, y])); });
+    pts.forEach(([x, y], i) => { html += `<circle cx="${x}" cy="${y}" r="6" class="${hiddenFn(x, y, i) ? "hidden" : "kept"}"></circle>`; });
+    s.innerHTML = html;
+  }
+  sketch("test-random", (x, y, i) => [2, 5, 9, 12, 14, 19, 23, 26, 30, 33, 37, 41, 44, 47, 52, 55].includes(i));
+  sketch("test-area", x => x > 210);
+
+  // ---------------- bar helper (values 0..max drawn to scale)
+  function bars(id, rows, max, fmt) {
+    $(id).innerHTML = rows.map(r => `<div class="brow"><span class="lab">${r.label}</span><span class="trk"><span class="fill ${r.cls}" style="display:block;width:${Math.max(0, Math.min(100, 100 * r.v / max))}%"></span></span><span class="val">${fmt(r.v)}</span></div>`).join("");
+  }
+  const F = STATS.fair, af = F.af;
+  $("v-random").textContent = `Our rebuild: ${af.random_70_30.rf.toFixed(2)} (CAPA reported 0.96)`;
+  $("v-area").textContent = `Our rebuild: ${af.block_4000m.rf.toFixed(2)} with 4 km areas hidden`;
+  $("s-fair").textContent = `${af.random_70_30.rf.toFixed(2)} → ${af.block_4000m.rf.toFixed(2)}`;
+  const SCH = [["random_70_30", "Random 30% hidden"], ["block_250m", "250 m areas hidden"], ["block_500m", "500 m areas"], ["block_1000m", "1 km areas"], ["block_2000m", "2 km areas"], ["block_4000m", "4 km areas"]];
+  bars("bars-fair", SCH.map(([k, l], i) => ({ label: l, v: Math.max(0, af[k].rf), cls: i === 0 ? "m" : "g" })), 1, v => v.toFixed(2));
+  bars("bars-copy", [{ label: "Satellite model", v: af.random_70_30.rf, cls: "m" }, { label: "Copy nearest reading", v: af.random_70_30.nn1, cls: "k" }], 1, v => v.toFixed(2));
+  $("tbl-fair").innerHTML = `<thead><tr><th>Satellite model</th><th>Random test</th><th>1 km hidden</th><th>4 km hidden</th></tr></thead><tbody>` +
+    [["am", "Morning"], ["af", "Afternoon"], ["ev", "Evening"]].map(([p, l]) => `<tr><td>${l}</td><td>${F[p].random_70_30.rf.toFixed(2)}</td><td>${F[p].block_1000m.rf.toFixed(2)}</td><td>${F[p].block_4000m.rf.toFixed(2)}</td></tr>`).join("") + `</tbody>`;
+  $("pt-fair").textContent = `A model built the way CAPA describes matches CAPA's score on CAPA's test (${af.random_70_30.rf.toFixed(2)} vs 0.96), but explains only ${pct(af.block_1000m.rf)} of afternoon differences with 1 km areas hidden and ${pct(af.block_4000m.rf)} with 4 km areas hidden. Copying the nearest reading scores ${af.random_70_30.nn1.toFixed(2)} on CAPA's test.`;
+
+  // ---------------- distance ruler
+  const B = STATS.bands;
+  const bandName = b => b.hi == null ? `over ${b.lo >= 1000 ? b.lo / 1000 + " km" : b.lo + " m"}` : `${b.lo >= 1000 ? b.lo / 1000 : b.lo} to ${b.hi >= 1000 ? b.hi / 1000 + " km" : b.hi + " m"}`;
+  const tone = s => s >= 0.5 ? "var(--measured)" : s >= 0.2 ? "var(--caution)" : "var(--guessed)";
+  $("ruler").innerHTML = B.map(b => `<i style="flex:${b.area};background:${tone(b.skill)}" title="${bandName(b)}: ${pct(b.area)} of Boston, model removes ${pct(b.skill)} of the error"></i>`).join("");
+  $("tbl-ruler").innerHTML = `<thead><tr><th>Distance to nearest 3 pm reading</th><th>Share of Boston</th><th>Error the model removes</th></tr></thead><tbody>` +
+    B.map(b => `<tr><td>${bandName(b)}</td><td>${pct(b.area)}</td><td>${pct(b.skill)}</td></tr>`).join("") + `</tbody>`;
+  const far = B.filter(b => b.lo >= 250).reduce((s, b) => s + b.area, 0);
+  $("ruler-sum").textContent = `${pct(far)} of Boston is more than 250 m from a 3 pm reading, where the model removes under a fifth of the error of just guessing the city average.`;
+
+  // ---------------- noise
+  const N = STATS.noise;
+  bars("bars-noise", [{ label: "Morning, 6 am", v: N.am, cls: "m" }, { label: "Afternoon, 3 pm", v: N.af, cls: "g" }, { label: "Evening, 7 pm", v: N.ev, cls: "c" }], 2, v => `${v.toFixed(1)}°F`);
+
+  // ---------------- neighbourhoods
+  bars("bars-nbh", STATS.nbh.map(d => ({ label: d.nb + (STATS.never.includes(d.nb) ? " · never measured" : ""), v: d.extrap, cls: "g" })), 1, v => pct(v));
+
+  // ---------------- circle
+  const C = STATS.circle;
+  bars("bars-circle", [{ label: "On the driven streets", v: C.near, cls: "m" }, { label: "Away from the streets", v: C.far, cls: "g" }], 1, v => pct(v));
+  $("circle-note").textContent = `${C.n} hexagons that contain both. The gap is ${pct(C.ci[1])} (95% range ${pct(C.ci[0])} to ${pct(C.ci[2])}). Part of the lower on-street figure is the minute-to-minute noise from Finding 3; either way, the tidy pattern lives where no thermometer checked it.`;
+
+  // ---------------- trees, grass, pavement
+  const A = STATS.assoc;
+  const f1 = v => `${v > 0 ? "+" : ""}${v.toFixed(2)}°F`;
+  $("trio-assoc").innerHTML = [
+    ["Pavement → trees", A.trees_vs_pave, `per 10 points of cover swapped. Spatial model: ${f1(A.spatial_trees_vs_pave)}.`],
+    ["Pavement → grass", A.grass_vs_pave, "per 10 points of cover swapped."],
+    ["Grass → trees", A.trees_vs_grass, `per 10 points. Spatial model: ${f1(A.spatial_trees_vs_grass)}, about zero.`],
+  ].map(([t, v, n]) => `<div class="chartcard"><h3>${t}</h3><p class="big">${f1(v)}</p><p class="small muted">${n}</p></div>`).join("");
+
+  // ---------------- canopy
+  const K = STATS.canopy.c1924;
+  bars("bars-canopy", [{ label: "Canopy gained", v: K.city_gain_ha, cls: "t" }, { label: "Canopy lost", v: K.city_loss_ha, cls: "g" }, { label: "Net change", v: K.city_net_ha, cls: "k" }], K.city_gain_ha, v => `${Math.round(v)} ha`);
+  $("canopy-note").textContent = `Citywide canopy went from ${K.city_canopy_pct[0]}% to ${K.city_canopy_pct[1]}% of land (+${K.city_change_pp} points). The 2014 to 2019 period lost the same ${Math.round(STATS.canopy.c1419.city_loss_ha)} ha but gained less, for a net of about zero.`;
+  const a13 = STATS.canopy.af13;
+  $("af13-rel").textContent = `+${Math.round(a13.change_rel_pct)}%`;
+  $("af13-note").textContent = `Hexagon AF-13's canopy grew ${Math.round(a13.change_rel_pct)}% between 2019 and 2024. That is +${a13.change_pp} percentage points, or ${a13.net_ha} ha: a few trees on a hexagon that started with almost none.`;
+  $("relpp-note").textContent = `The top 10% of hexagons by percentage change and the top 10% by percentage points share only ${K.top10pct_overlap_rel_vs_pp} hexagons. We rank by percentage points.`;
+
+  // ---------------- screens
+  const S = STATS.screen, SM = STATS.screen_meta;
+  const card = (key, title, q) => {
+    const s = S[key], t = s.trust, tot = (t.trust || 0) + (t.caution || 0) + (t.extrapolated || 0);
+    const lead = Object.entries(s.nb).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, v]) => `${n} ${v}`).join(", ");
+    return `<div class="chartcard"><h3>${title}</h3><p class="small muted">${q}</p>
+      <div class="stack3" aria-hidden="true"><i style="flex:${t.trust || 0};background:var(--measured)"></i><i style="flex:${t.caution || 0};background:var(--caution)"></i><i style="flex:${t.extrapolated || 0};background:var(--guessed)"></i></div>
+      <p class="small">Of the ${tot} top priorities: <b>${t.trust || 0} trust</b>, ${t.caution || 0} caution, <b>${t.extrapolated || 0} extrapolated</b>.</p>
+      <dl class="kv small"><div><dt>Stable core</dt><dd>${s.core} stay in the top 10% under 90%+ of near-equal weightings</dd></div>
+      <div><dt>Independent criteria in effect</dt><dd>${s.eff} of 3${key === "expansion" ? ". Heat, canopy and pavement largely say the same thing; dropping heat leaves " + s.noheat + " priorities unchanged." : "."}</dd></div>
+      <div><dt>Most priorities in</dt><dd>${lead}</dd></div></dl></div>`;
+  };
+  $("duo-screen").innerHTML = card("expansion", "Expansion: add canopy", "Hot, little canopy, lots of pavement.") + card("protection", "Protection: keep canopy", "Canopy lost 2019 to 2024, net decline, heat.");
+})();
+</script>

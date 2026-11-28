@@ -1,0 +1,11 @@
+Our sponsor, Boston Parks and Recreation, operates like many public agencies, with clear goals and strong public data but limited in-house analytics capacity. The canopy data was mapped by the University of Vermont, the heat model was built by CAPA Strategies, and the temperature readings were collected by volunteers. This creates real opportunities. The data is open, partners like universities and the Museum of Science extend the City's reach, and projects like our capstone add analytical capacity at low cost. However, Janssen et al. (2012) note that publishing data does not automatically create value; users also need to know its quality and origin.
+
+The challenges come from that reliance on outside work. It is hard for the City to check a vendor's accuracy claims, and nothing in its documentation shows that CAPA's reported R² of 0.96 to 0.98, which came from a random split, was independently tested. Documentation errors also slip through: the data dictionary labels the afternoon heat field as an all-day average, and the heat data has not been updated since 2019. Mergel et al. (2016) argue that public agencies need new skills and capacity to use sensor-based data like this well. Practical fixes include requiring vendors to deliver metadata and spatially validated accuracy with every product, naming a data steward for each dataset, and budgeting for re-measurement instead of treating data as a one-time purchase.
+
+A large company would face a different mix. Its in-house data team and governance tools would make vendor models easier to verify. However, its data would usually be proprietary, its teams more siloed, and its projects judged on return on investment rather than public value. Ironically, the openness behind our sponsor's documentation gaps also made our audit possible.
+
+References
+
+Janssen, M., Charalabidis, Y., & Zuiderwijk, A. (2012). Benefits, adoption barriers and myths of open data and open government. Information Systems Management, 29(4), 258–268. https://doi.org/10.1080/10580530.2012.716740
+
+Mergel, I., Rethemeyer, R. K., & Isett, K. (2016). Big data in public affairs. Public Administration Review, 76(6), 928–937. https://doi.org/10.1111/puar.12625
