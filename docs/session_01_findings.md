@@ -340,3 +340,38 @@ Script `scripts/23_screening.py` -> `outputs/screening/` (`hex_screening.csv`, `
 - **[VERIFIED]** The protection screen's top 49 are concentrated in Dorchester and Mattapan, where afternoon coverage is thinnest (§15); 28 of 49 are extrapolated.
 
 **Dashboard prototype v1** (26 Oct 2026): `dashboard/template.html` + `scripts/24_build_dashboard.py` -> `outputs/dashboard/canopy-screen.html`, published privately at https://claude.ai/artifact/9YWqfH84vLQrwm9GPdRvpq. Two screens with live weight sliders, map views (priority score, robustness across weightings, heat trust), trust marked by pattern, a per-hexagon card with a plain-language recommendation, and the priority list. **[VERIFIED]** The page's equal-weight top 49 matches Python exactly for both screens. The census overlay is pending (API key).
+
+---
+
+## 19. Session 04 (28 Nov 2026): census equity test
+
+Scripts `scripts/26_get_acs.py` (download) and `scripts/27_equity.py` -> `outputs/equity/` (`exposure.csv`, `tract_table_2019.csv`, `tract_tests.csv`, `hex_acs.csv`, `equity_report.json`, `run.log`). Descriptive only; no causal or health claims.
+
+**Data [VERIFIED]:** ACS 5-year 2015-2019 (primary, matches the 2019 campaign) and 2020-2024 (sensitivity), Suffolk tracts, pulled 28 Nov 2026 with the key in `.census_api_key` (never written to disk). CT19 is the 2010 tract vintage: all 180 Boston tracts in it match ACS 2015-2019 exactly. CT24 is the 2020 vintage: all 207 match ACS 2020-2024. Dropped: the 30 out-of-county pieces (all under 2 ha) and the Winthrop / Revere slivers (`25025180500`, `25025170800`). The only Boston tract not in CT19 is `25025990101` (harbor water, 67 residents). Allocated total 684,312 vs the ACS city total 684,379.
+
+**Method (DRAFT):** tract counts spread over the 30 m trust grid in proportion to building footprint (2019 land cover class 5; 23.6 km² on the grid vs the sponsor's 23.9). Each cell takes its hexagon's labels. Exposure = share of a group living in cells with the outcome. Uncertainty from 1,000 draws of the ACS margins, leave-one-neighbourhood-out, land-area allocation, strict / lenient cut-offs and the 2020-2024 vintage.
+
+| Residents (ACS 2015-19) | All | White | Black | Hispanic | Asian | Income Q1 | Income Q5 |
+|---|---|---|---|---|---|---|---|
+| Live where 3 pm heat is extrapolated | 47.5% | 42.2% | 53.7% | 55.7% | 41.8% | 48.9% | 35.1% |
+| Live in a 3 pm "trust" hexagon | 15.8% | 19.7% | 10.6% | 12.0% | 17.8% | 11.1% | 26.5% |
+| Live in a never-measured neighbourhood | 9.8% | 10.1% | 1.4% | 21.3% | 5.8% | 2.0% | 10.2% |
+| Mean hexagon canopy 2019 | 23.0% | 22.2% | 26.3% | 22.8% | 19.6% | 20.7% | 22.8% |
+| Live in a protection priority with extrapolated heat | 8.2% | 2.9% | 20.2% | 8.2% | 5.0% | 7.0% | 0.4% |
+
+(White, Black and Asian are non-Hispanic; Hispanic or Latino is any race. Nobody lives in a "no data" hexagon.)
+
+- **[VERIFIED]** Black and Hispanic residents are more likely than White residents to live where the 3 pm map is extrapolated: gaps +11.6 pp (ACS 95% 10.3 to 12.8) and +13.5 pp (12.2 to 15.0). These hold with land-area allocation (+10.2, +12.2) and the 2020-2024 ACS (+12.4, +13.5). Dropping any single neighbourhood leaves at least +7.7 pp (without Dorchester) and +5.9 pp (without East Boston). The strict cut-offs widen the gaps (+12.8, +14.3). The lenient cut-offs shrink the Black gap to +3.5 pp but keep the Hispanic gap at +11.5.
+- **[VERIFIED]** Where the gaps come from: 32% of all Black Bostonians live in extrapolated hexagons in just Dorchester (55% extrapolated) and Mattapan (74%). 20% of all Hispanic Bostonians live in East Boston, which was never measured at any time of day. White residents' exposure is more spread out, led by Fenway/Longwood (96% extrapolated, no 3 pm readings), East Boston, Charlestown and Dorchester.
+- **[VERIFIED]** The gap is a 3 pm problem. At 7 am almost nobody lives in extrapolated areas (0.9%). At 7 pm Hispanic residents are at 22% vs White 10% (East Boston again), while Black residents are at 3%.
+- **[VERIFIED]** Double burden: 28 protection-priority hexagons (canopy being lost) have extrapolated 3 pm heat. 56,400 people live there, 56% of them Black, mostly in Dorchester (33,600) and Mattapan (10,300). 20.2% of Black Bostonians live in one, vs 2.9% of White Bostonians (gap +17.3 pp, at least +9.3 without Dorchester). The expansion priorities run the other way: 10.7% of White and 16.3% of Asian residents live in one, vs 2.1% of Black residents.
+- **[VERIFIED]** Canopy does not follow the usual story at the hexagon scale. Black residents' hexagons average 26.3% canopy, 4.2 pp above White (Mattapan and Hyde Park are leafy). Asian residents have the least (19.6%, -2.6 pp) and income Q1 is lowest among the quintiles (20.7%). Income patterns are not monotonic and shift between ACS vintages (the Q2 coverage gap goes from +22.7 to +2.3 pp), so **income results are not robust** enough to headline.
+- **[VERIFIED]** Tract test (172 tracts with 200+ residents): tract coverage skill vs % Hispanic has Spearman -0.25 (p 0.001). Once spatial autocorrelation is modeled (residual Moran's I about 0.5), no demographic predicts coverage (all Holm p of 0.27 or more). For canopy, only % Asian (negative) and % 65+ (positive) survive (Holm p 0.03).
+- **[INFERRED]** The resident-level gaps are real for Boston as it is, since this is the whole city, not a sample. But they come from a handful of neighbourhoods the 3 pm routes missed (Dorchester, Mattapan, East Boston), not from a citywide gradient by race or income. The honest framing is "the thin 3 pm evidence falls on these neighbourhoods, whose residents are mostly Black or Hispanic", not "the map is biased against group X".
+- **Decisions (user, 29 Nov 2026):** (1) ACS 2015-2019 leads everywhere; 2020-2024 is reported only as a check. (2) Report the separate groups; "people of color" appears only as a row in the full table, never in a headline, because Asian residents do not share the coverage gap and the combined figure hides that. (3) Building allocation stays, with land-area allocation as the check; offices counted as homes (Downtown, Seaport, Longwood) is a stated limitation. `hex_acs.csv` is ready for the dashboard overlay.
+- **[VERIFIED] Why 2015-2019 matches the City's heat data:**
+  - The City's data dictionary says the six heat values "are from July 2019" and that heat modeling "has not been updated since 2019". The CAPA report (p. 12) dates the drives to 29 and 30 July 2019.
+  - The City publishes heat by tract only in the 2014-2019 package (`CT19_Heat`). It uses the same 211 tract IDs as `CT19_Land_Tree_Metrics`, which are 2010 tracts, the geography of ACS 2015-2019.
+  - Tract data exist only as 5-year estimates, and 2015-2019 is the window that ends in the year of the drives. It is a five-year average, not a July 2019 snapshot.
+  - The 2019 land cover comes from 2018 NAIP plus 2019 orthophotos and LiDAR.
+  - The one mismatch is that the screens use 2024 canopy and 2019-2024 change, where 2020-2024 ACS is the closer match. The double-burden gap is +17.3 pp on 2015-2019 vs +18.0 pp on 2020-2024.
