@@ -313,7 +313,7 @@ Script `scripts/21_association.py` -> `outputs/association/` (`association_repor
 
 Script `scripts/23_screening.py` -> `outputs/screening/` (`hex_screening.csv`, `screening_report.json`).
 
-**Census data blocked:** the Census API now requires a key (`X-DataWebAPI-KeyError`, redirect to `missing_key.html`). The user is to save a free key to `/Users/madhan/capstone/.census_api_key`. **[VERIFIED]** CT19 has 211 tracts: 181 in Suffolk (25025), 18 in Norfolk (25021), 12 in Middlesex (25017), clipped at the city line (smallest about 0 ha). CT24 has 240. Tract vintage against ACS 2015-2019 is still unchecked because of the key.
+**Census data blocked:** the Census API now requires a key (`X-DataWebAPI-KeyError`, redirect to `missing_key.html`). The user is to save a free key to `.census_api_key` in the project folder. **[VERIFIED]** CT19 has 211 tracts: 181 in Suffolk (25025), 18 in Norfolk (25021), 12 in Middlesex (25017), clipped at the city line (smallest about 0 ha). CT24 has 240. Tract vintage against ACS 2015-2019 is still unchecked because of the key.
 
 **Design (DRAFT):** 493 eligible hexes (in CAPA's map, at least half a full hexagon; 143 under half size, 37 no data and 9 too small not ranked). Four criteria as percentile ranks: afternoon heat, low 2024 canopy, 2024 impervious, gross canopy loss 2019-2024 as a share of land. Priority set = top 10% (49 hexes). 10,000 Dirichlet weight draws with alpha = 1 (any weighting) and alpha = 4 (near equal).
 
@@ -339,7 +339,7 @@ Script `scripts/23_screening.py` -> `outputs/screening/` (`hex_screening.csv`, `
 - **[VERIFIED]** 10 of the 49 expansion priorities are in East Boston, which has no readings in any period; their heat criterion is entirely modeled.
 - **[VERIFIED]** The protection screen's top 49 are concentrated in Dorchester and Mattapan, where afternoon coverage is thinnest (§15); 28 of 49 are extrapolated.
 
-**Dashboard prototype v1** (26 Oct 2026): `dashboard/template.html` + `scripts/24_build_dashboard.py` -> `outputs/dashboard/canopy-screen.html`, published privately at https://claude.ai/artifact/9YWqfH84vLQrwm9GPdRvpq. Two screens with live weight sliders, map views (priority score, robustness across weightings, heat trust), trust marked by pattern, a per-hexagon card with a plain-language recommendation, and the priority list. **[VERIFIED]** The page's equal-weight top 49 matches Python exactly for both screens. The census overlay is pending (API key).
+**Dashboard prototype v1** (26 Oct 2026): `dashboard/template.html` + `scripts/24_build_dashboard.py` -> `outputs/dashboard/canopy-screen.html`, shared privately during development (link retired; the public dashboard is in §22). Two screens with live weight sliders, map views (priority score, robustness across weightings, heat trust), trust marked by pattern, a per-hexagon card with a plain-language recommendation, and the priority list. **[VERIFIED]** The page's equal-weight top 49 matches Python exactly for both screens. The census overlay is pending (API key).
 
 ---
 
@@ -375,3 +375,59 @@ Scripts `scripts/26_get_acs.py` (download) and `scripts/27_equity.py` -> `output
   - Tract data exist only as 5-year estimates, and 2015-2019 is the window that ends in the year of the drives. It is a five-year average, not a July 2019 snapshot.
   - The 2019 land cover comes from 2018 NAIP plus 2019 orthophotos and LiDAR.
   - The one mismatch is that the screens use 2024 canopy and 2019-2024 change, where 2020-2024 ACS is the closer match. The double-burden gap is +17.3 pp on 2015-2019 vs +18.0 pp on 2020-2024.
+- **[VERIFIED] Added 3 Dec 2026 from `exposure.csv`** (not in the original run summary):
+  - Modeled 3 pm heat where each group lives spans only 91.38°F (Black) to 91.77°F (Asian); income Q1 91.81°F. Same under land allocation and 2020-2024.
+  - Canopy change 2019-2024 where each group lives: Black -0.29 pp (the only group with a decline), all +0.28, Hispanic +0.27, Asian +0.45, White +0.53, income Q5 +0.80. Same sign and size under land allocation (-0.27) and 2020-2024 (-0.29). **[OPEN]** No leave-one-neighbourhood check yet, and land-cover change error is not modeled.
+
+---
+
+## 20. Session 05 (3 Dec 2026): people-first screens
+
+Script `scripts/29_people_first.py` -> `outputs/people_first/` (`hex_people_first.csv`, `people_first_report.json`, `run.log`). Direction (user, 3 Dec 2026): close on a constructive targeting approach (where to plant and protect, and who each list reaches), not on the map's coverage gap. Descriptive targeting only.
+
+**Why:** the v1 screens (§18) rank land, not people. The v1 expansion top 49 includes 17 hexes with fewer than 100 residents (20 residents in total): 10 in East Boston, 6 in South Boston, 1 in Allston. **[INFERRED]** These are the airport, the industrial waterfront and a campus hex; not checked on a map.
+
+**Residents (DRAFT):** ACS tract counts spread by building footprint inside Residential or Mixed Use parcels (City FY24 parcel land use, `ParcelsFY24_LandUse.geojson`, 8 dissolved classes; Residential 4,040 ha, Mixed Use 295 ha). Home buildings on the grid 14.4 km² of 23.7 km² of buildings. 178 of 180 tracts (2019) and 201 of 207 (2024) have home buildings; the rest fall back to all buildings. Against plain building allocation (§19): Spearman 0.93 across hexes, about 66,000 residents (10%) change hexagon, mostly out of campus and hospital areas (Fenway/Longwood, Mission Hill, Allston). **Limitation:** dorm and other group-quarters residents on Institutional parcels are moved to residential buildings in the same tract.
+
+**Score (DRAFT, editorial calls open):** people-first score = mean of two percentiles among the 493 ranked hexes: the v1 equal-weight screen score (need) and residents per hectare of land (people). Pairing one need index with one people index, because the v1 expansion criteria are nearly one dimension (§18, effective number 1.39). Weights: Dirichlet over (need, people), alpha 1 and 4, 10,000 draws. Top 49 as in v1.
+
+| | Plant, v1 | Plant, people-first | Protect, v1 | Protect, people-first |
+|---|---|---|---|---|
+| Residents in the 49 hexes | 46,541 | 180,201 | 106,849 | 140,946 |
+| Hexes with < 100 residents | 17 | 0 | 0 | 0 |
+| Share of Boston residents reached | 6.8% | 26.3% | 15.6% | 20.6% |
+| White / Black / Hispanic / Asian reached | 9.2 / 1.7 / 3.3 / 15.2% | 31.3 / 11.0 / 26.9 / 39.3% | 7.6 / 31.9 / 16.7 / 11.4% | 14.7 / 32.4 / 20.0 / 20.6% |
+| Income Q1 / Q5 reached | 6.8 / 12.7% | 37.1 / 31.0% | 23.6 / 1.8% | 34.2 / 8.7% |
+| Canopy where they live (resident-weighted) | 8.4% | 16.4% | 23.6% | 22.3% |
+| 3 pm trust / caution / extrapolated | 8 / 18 / 23 | 10 / 17 / 22 | 5 / 16 / 28 | 4 / 21 / 24 |
+
+(Share reached = share of each group, among residents living on hexagons, who live in one of the 49. City resident-weighted canopy 24.0%.)
+
+- **[VERIFIED]** People-first plant list: 4x the residents of v1, no near-empty hexes, and only 10 of 49 shared with v1. All 17 near-empty v1 hexes drop out (16 of them have 0 or 1 residents). Neighbourhoods by residents: South End (8 hexes, 30,200), Fenway/Longwood (5, 24,300), East Boston (5, 22,400, the residential side), Central Boston (6, 20,200), South Boston (6, 19,600), Allston-Brighton (5, 15,500), then Back Bay/Beacon Hill, Roxbury, Charlestown, Mission Hill, Dorchester.
+- **[VERIFIED]** Robust: of the 49, 45 stay the same with ACS 2020-2024, 40 with plain building allocation, 40 without heat, 38 with people as a fourth equal criterion. Alpha 4: 33 stable core, 16 likely. Reach with 2020-2024: 25.8% of residents; White 30.9, Black 10.9, Hispanic 25.3, Asian 36.5%.
+- **[VERIFIED]** Who the plant list reaches: Asian (39%) and Hispanic (27%) residents above the city rate (26%), Black residents below (11%). Consistent with §19: Black residents' neighbourhoods are leafier, so a low-canopy list reaches them less.
+- **[VERIFIED]** Room to plant is the catch. Median open ground (grass plus bare soil, 2024) in the people-first plant hexes is 5.9%, against 14.0% across all ranked hexes; 18 of 49 have under 5%. Roads plus other paved surfaces median 42%. **[INFERRED]** In a third of the plant list the realistic planting space is the street and paved lots, which is what the bus stop step (next) looks at.
+- **[VERIFIED]** Protect, people-first: 34 of 49 shared with v1; 45 with 2020-2024, 44 with building allocation, 42 without heat. Reaches 141,000 residents vs 107,000. Black residents reached stays at 32%. It trades lower-density neighbourhoods for denser ones: Mattapan goes from 8 hexes to 3, and Fenway/Longwood, Back Bay and South Boston come in. 12 hexes are in both people-first lists, against 2 in v1.
+- **[INFERRED]** For protection, the people weight does not fix a flaw (v1 has no hex under 100 residents); it is a value choice between protecting where most canopy is being lost and where most people live. For planting it fixes a real flaw. Suggested default: plant = people-first; protect = v1, with residents shown. **[OPEN]** editorial call for the team.
+- **[OPEN]** Income reach (Q1 37% plant, 34% protect) looks strong but §19 found income patterns unstable across vintages; here Q1 reach holds in 2020-2024 (39%, 37%). Still not a headline until checked against the tract-level income test.
+
+---
+
+## 21. Session 06 (14 Dec 2026): canopy-loss check by group, and the final package
+
+Script `scripts/30_canopy_change_by_group.py` -> `outputs/canopy_by_group/` (`canopy_change_by_group.json`, `canopy_change_lono.csv`, `run.log`). Closes the §19 OPEN item on canopy change by group. `scripts/29_people_first.py` now also writes `hex_residents_2019.csv` (residents by group per hexagon, home allocation); rerun gave byte-identical report and CSV.
+
+- **[VERIFIED]** Hexagon-level recomputation with building allocation reproduces §19: change 2019-2024 where each group lives is Black -0.29 pp, all +0.28, Hispanic +0.27, Asian +0.45, White +0.53. With home allocation (§20): Black -0.37, all +0.21, Hispanic +0.22, Asian +0.38, White +0.48.
+- **[VERIFIED]** Leave-one-neighbourhood-out: the Black figure stays negative whichever neighbourhood is dropped (building -0.36 to -0.13, home -0.46 to -0.23; least negative when Dorchester is dropped). The gap vs White stays between -0.97 and -0.71 pp (building) and -1.00 and -0.73 pp (home).
+- **[VERIFIED]** Where it comes from (Black-weighted mean change, building allocation): Mattapan -1.07 pp, Hyde Park -0.79, Dorchester -0.60; Roxbury about 0. These three neighbourhoods carry the decline together, no single one drives it.
+- **[OPEN]** Land-cover classification error between the 2019 and 2024 layers is not modeled; a 0.3 pp citywide difference is small next to plausible classification noise at the hexagon level, though both years come from the same 2019-2024 package, which reprocessed the 2019 baseline (§10). Report as "the only group whose neighbourhoods lost canopy on the City's figures", not as a measured rate.
+- **[VERIFIED]** Reproducibility gap closed: `outputs/trust/hex_neighborhood.csv` (read by scripts 23, 25, 27, 29, 30) had been written by an ad hoc command in an earlier session, not by a script. `scripts/19_trust_label.py` now writes it when given the neighbourhood file as an optional fifth argument (each hexagon takes the `Name` of the `NBHD_wAP19` polygon containing its representative point). Rerun gave byte-identical `hex_neighborhood.csv`, `hex_trust.csv`, `grid_trust.parquet` and `trust_report.json`.
+- Package: `deliverables/_build/make_package.py` assembles `deliverables/final_package/` (report, dashboard v2, `code/` with `run_quick.sh` / `run_all.sh`, `data/processed`, small raw inputs, `outputs/` without the buffer features, `docs/`), plus an optional add-on ZIP with the 2019 land cover raster and FY24 parcels that steps 27 and 29 read. The census key is not included.
+
+## 22. 17 Dec 2026: public dashboard (City version)
+
+- Live at https://madhanj05.github.io/boston-canopy-screen/ (GitHub Pages, repo `MadhanJ05/boston-canopy-screen`). This is the only public dashboard link; earlier hosted versions were removed.
+- Source: `dashboard/template_v2_city.html`, built with `scripts/31_build_dashboard_v2.py data/processed outputs dashboard/template_v2_city.html outputs/dashboard/boston-canopy-screen-city.html`. Same scoring and self-test as v2 (`#selftest`: plant 180,201 residents, protect 106,849, mismatch 0); plain-language wording for City staff.
+- Heat data labels on the City version: Reliable / Partial / Estimated = trust / caution / extrapolated in the report.
+- `dashboard/template_v2_min.html` is the short presenting view used on 17 Dec (not hosted). The deliverable package keeps dashboard v2 (`dashboard/template_v2.html`).
+- Slide 8 of `deliverables/Final_Presentation_Group7_with_link.pptx` links to the live dashboard; `Final_Presentation_Group7.pptx` / `.pdf` are the 14 Dec versions without the link.

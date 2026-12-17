@@ -1,7 +1,8 @@
 """Trust label per hexagon and period: trust / caution / extrapolated / no data.
 
 Usage:
-  .venv/bin/python -I scripts/19_trust_label.py data/processed outputs/fair_test outputs/aoa outputs/trust
+  .venv/bin/python -I scripts/19_trust_label.py data/processed outputs/fair_test outputs/aoa outputs/trust \
+      [data/raw/analyze_boston/extracted/NBHD_wAP19_Land_Tree_Metrics.geojson]
 
 Per 30 m map cell (from outputs/aoa/grid_aoa.parquet):
   1. distance to the nearest training reading (same readings the fair test trained on)
@@ -13,6 +14,8 @@ Per hexagon: mean expected skill over its cells, readings inside, share outside 
 Labels (DRAFT cut-offs, sensitivity reported): trust >= 0.5, caution 0.2-0.5, extrapolated < 0.2;
 'no data' for the 37 hexagons outside CAPA's map; 'too small' for slivers with no 30 m cell inside.
 The skill curve ignores distance bins with fewer than 1,000 test readings and is clipped to [0, 1].
+With the optional neighborhood file, also writes hex_neighborhood.csv: each hexagon takes the City
+neighborhood (field Name) that contains its representative point.
 """
 import json
 import sys
@@ -25,6 +28,7 @@ from scipy.spatial import cKDTree
 from sklearn.isotonic import IsotonicRegression
 
 PROC, FT, AOA, OUT = (Path(a) for a in sys.argv[1:5])
+NBHD = Path(sys.argv[5]) if len(sys.argv) > 5 else None
 OUT.mkdir(parents=True, exist_ok=True)
 CUTS = {"main": (0.5, 0.2), "strict": (0.6, 0.25), "lenient": (0.4, 0.15)}
 PERIODS = ["am", "af", "ev"]
@@ -97,4 +101,11 @@ for p in PERIODS:
 T.to_csv(OUT / "hex_trust.csv", index=False)
 grid.drop(columns=["capa_row", "capa_col"]).to_parquet(OUT / "grid_trust.parquet", index=False)
 (OUT / "trust_report.json").write_text(json.dumps(report, indent=2, default=str))
+if NBHD:
+    nb = gpd.read_file(NBHD)[["Name", "geometry"]].to_crs(hx.crs)
+    pt = hx[["grid_id", "geometry"]].copy()
+    pt["geometry"] = hx.geometry.representative_point()
+    jn = gpd.sjoin(pt, nb, predicate="within", how="left")
+    pt["nbhd"] = jn.loc[~jn.index.duplicated(), "Name"].values
+    pt[["grid_id", "nbhd"]].to_csv(OUT / "hex_neighborhood.csv", index=False)
 print(json.dumps(report, indent=1, default=str))

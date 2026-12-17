@@ -1,4 +1,8 @@
-"""Sample published rasters at traverse points; residual = measured - modeled."""
+"""Sample published rasters at traverse points; residual = measured - modeled.
+
+Usage:
+  .venv/bin/python -I scripts/04_sample_residuals.py "All Data_Boston_Heat Watch 2019" outputs
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

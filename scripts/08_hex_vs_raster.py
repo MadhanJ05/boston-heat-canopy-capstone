@@ -1,5 +1,9 @@
 """Do the sponsor hex heat values equal zonal means of the published rasters?
-Also: zero-heat hexes, raster coverage, traverse coverage per hex."""
+Also: zero-heat hexes, raster coverage, traverse coverage per hex.
+
+Usage:
+  .venv/bin/python -I scripts/08_hex_vs_raster.py "All Data_Boston_Heat Watch 2019" data/raw/analyze_boston/extracted outputs/traverse_residuals.parquet
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

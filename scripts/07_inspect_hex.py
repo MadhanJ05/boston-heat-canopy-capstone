@@ -1,4 +1,8 @@
-"""Inspect sponsor hexagon heat and land/tree files: schema, keys, CRS, zeros."""
+"""Inspect sponsor hexagon heat and land/tree files: schema, keys, CRS, zeros.
+
+Usage:
+  .venv/bin/python -I scripts/07_inspect_hex.py data/raw/analyze_boston/extracted
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

@@ -26,8 +26,8 @@ function runs(text, opts = {}) {
 const P = (t) => new Paragraph({ children: runs(t), spacing: DOUBLE, indent: { firstLine: 720 } });
 const center = (t, o = {}) => new Paragraph({ children: runs(t, o), alignment: AlignmentType.CENTER, spacing: DOUBLE });
 const blank = () => new Paragraph({ children: [new TextRun({ text: "", font: FONT, size: SIZE })], spacing: DOUBLE });
-const H1 = (t) => new Paragraph({ children: runs(t, { bold: true }), alignment: AlignmentType.CENTER, spacing: DOUBLE });
-const H2 = (t) => new Paragraph({ children: runs(t, { bold: true }), spacing: DOUBLE });
+const H1 = (t) => new Paragraph({ children: runs(t, { bold: true }), alignment: AlignmentType.CENTER, spacing: DOUBLE, keepNext: true });
+const H2 = (t) => new Paragraph({ children: runs(t, { bold: true }), spacing: DOUBLE, keepNext: true });
 const cite = (t) => new Paragraph({ children: runs(t), spacing: DOUBLE, indent: { left: 720, hanging: 720 } });
 const note = (t) => new Paragraph({ children: runs("*Note.* " + t, { size: 20 }), spacing: { line: 240, before: 120, after: 240 } });
 
@@ -47,14 +47,14 @@ function dataTable(t) {
     width: { size: W[i], type: WidthType.DXA },
     margins: { top: 60, bottom: 60, left: 80, right: 80 },
     borders: { top: head ? rule : none, bottom: head || last ? rule : none, left: none, right: none },
-    children: [new Paragraph({ children: runs(text, { size: 20, bold: head }), spacing: SINGLE })],
+    children: [new Paragraph({ children: runs(text, { size: 20, bold: head }), spacing: SINGLE, keepNext: !last })],
   });
   return new Table({
     width: { size: TEXT_W, type: WidthType.DXA },
     columnWidths: W,
     rows: [
-      new TableRow({ tableHeader: true, children: t.header.map((h, i) => cell(h, i, true, false)) }),
-      ...t.rows.map((r, ri) => new TableRow({ children: r.map((c, i) => cell(c, i, false, ri === t.rows.length - 1)) })),
+      new TableRow({ tableHeader: true, cantSplit: true, children: t.header.map((h, i) => cell(h, i, true, false)) }),
+      ...t.rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c, i, false, ri === t.rows.length - 1)) })),
     ],
   });
 }
@@ -76,19 +76,19 @@ const kids = [
   H1(C.title),
 ];
 
-for (const b of C.body) {
+function pushBlock(b) {
   if (b.h1) kids.push(H1(b.h1));
   else if (b.h2) kids.push(H2(b.h2));
   else if (b.p) kids.push(P(b.p));
   else if (b.table) {
-    kids.push(new Paragraph({ children: runs(b.label, { bold: true }), spacing: DOUBLE }));
-    kids.push(new Paragraph({ children: runs("*" + b.caption + "*"), spacing: DOUBLE }));
+    kids.push(new Paragraph({ children: runs(b.label, { bold: true }), spacing: DOUBLE, keepNext: true }));
+    kids.push(new Paragraph({ children: runs("*" + b.caption + "*"), spacing: DOUBLE, keepNext: true }));
     kids.push(dataTable(b.table));
     if (b.note) kids.push(note(b.note));
   } else if (b.figure) {
     const f = path.join(dir, b.figure);
     const { w, h } = pngSize(f);
-    const width = 602; // full text width at 96 dpi
+    const width = Math.min(602, Math.round((400 * w) / h)); // full text width at 96 dpi, height capped
     kids.push(new Paragraph({ children: runs(b.label, { bold: true }), spacing: DOUBLE, keepNext: true }));
     kids.push(new Paragraph({ children: runs("*" + b.caption + "*"), spacing: DOUBLE, keepNext: true }));
     kids.push(new Paragraph({
@@ -101,9 +101,14 @@ for (const b of C.body) {
     if (b.note) kids.push(note(b.note));
   }
 }
+C.body.forEach(pushBlock);
 kids.push(new Paragraph({ children: [new PageBreak()] }));
 kids.push(H1("References"));
 C.refs.slice().sort((a, b) => a.replace(/[^A-Za-z]/g, "").localeCompare(b.replace(/[^A-Za-z]/g, ""))).forEach((r) => kids.push(cite(r)));
+if (C.appendix) {
+  kids.push(new Paragraph({ children: [new PageBreak()] }));
+  C.appendix.forEach(pushBlock);
+}
 
 const doc = new Document({
   styles: { default: { document: { run: { font: FONT, size: SIZE } } } },

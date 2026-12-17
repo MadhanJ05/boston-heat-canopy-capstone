@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boston Tree Planting Guide: where to plant and protect trees</title>
+<style>
+/* City-facing version of template_v2.html: same data, scoring and self-test; plain language, guided steps.
+   Offline page: system fonts only, no network requests. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --fg: #142026; --muted: #56646c; --line: #d6dde1; --unranked: #e6eaed;
+  --trust: #2a78d6; --caution: #a9b3bb; --extrap: #eb6834; --accent: #4a39a8;
+  --s1: #ece9fb; --s2: #d2cbf5; --s3: #b0a4ec; --s4: #8d7ee2; --s5: #6a59d4; --s6: #4a39a8;
+  --p1: #e3f3f1; --p2: #bfe3de; --p3: #8fcdc5; --p4: #5bb2a8; --p5: #2f9389; --p6: #12726a;
+  --g1: #6a59d4; --g2: #12726a; --g3: #c48a1b; --g4: #b8437a;
+  --display: "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171a; --surface: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c; --unranked: #222b30;
+    --trust: #3987e5; --caution: #6f7a82; --extrap: #d95926; --accent: #9a8ced;
+    --s1: #262247; --s2: #362f6e; --s3: #4a3f99; --s4: #6555c4; --s5: #8b7ce3; --s6: #b9aef3;
+    --p1: #15302d; --p2: #1a443f; --p3: #1f5c55; --p4: #28786f; --p5: #3c9a8f; --p6: #67c0b4;
+    --g1: #9a8ced; --g2: #4fb3a6; --g3: #dcaa45; --g4: #d873a3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171a; --surface: #182024; --fg: #e6ecef; --muted: #9eabb3; --line: #2b363c; --unranked: #222b30;
+  --trust: #3987e5; --caution: #6f7a82; --extrap: #d95926; --accent: #9a8ced;
+  --s1: #262247; --s2: #362f6e; --s3: #4a3f99; --s4: #6555c4; --s5: #8b7ce3; --s6: #b9aef3;
+  --p1: #15302d; --p2: #1a443f; --p3: #1f5c55; --p4: #28786f; --p5: #3c9a8f; --p6: #67c0b4;
+  --g1: #9a8ced; --g2: #4fb3a6; --g3: #dcaa45; --g4: #d873a3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 1rem; line-height: 1.5; margin: 0; }
+.page { max-width: 1280px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 18px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.2vw, 2.6rem); font-weight: 800; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 0.86rem; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: grid; gap: 6px; }
+header.top .sub { color: var(--muted); font-size: 1.08rem; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.95rem; }
+.steps li { display: flex; gap: 8px; align-items: center; }
+.steps b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 0.8rem; }
+
+.controls { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: end; }
+.pw { flex: 1 1 280px; min-width: 240px; max-width: 440px; }
+.group { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-wrap: wrap; justify-self: start; }
+.seg button { background: transparent; border: 0; padding: 9px 14px; cursor: pointer; font-size: 0.95rem; border-right: 1px solid var(--line); min-height: 40px; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+#list button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.adv summary { cursor: pointer; font-size: 0.88rem; color: var(--muted); width: max-content; }
+.advgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px 28px; padding-top: 10px; }
+.sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; }
+.sliders.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 0.88rem; }
+.slider label { min-width: 0; overflow-wrap: anywhere; }
+.slider output { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.slider.people input { accent-color: var(--p5); }
+.slider.conf input { accent-color: var(--trust); }
+.ends { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 0.85rem; justify-self: start; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; }
+
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { border-top: 3px solid var(--fg); padding-top: 8px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.tile b { font-family: var(--display); font-size: 2.1rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 0.92rem; color: var(--muted); }
+.tbar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 2px; margin-top: 4px; }
+.tbar i { display: block; height: 100%; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 18px; align-items: start; }
+.mapbox { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.maphint { font-size: 0.86rem; color: var(--muted); padding: 2px 4px 6px; }
+#map { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.82rem; color: var(--muted); padding: 8px 4px 2px; }
+.lgi { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.ramp { display: inline-flex; gap: 2px; }
+.ramp i { width: 16px; height: 12px; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.82rem; line-height: 1.4; padding: 6px 9px; border-radius: 6px; max-width: 250px; transform: translate(-50%, calc(-100% - 10px)); }
+
+.hx { stroke: var(--surface); stroke-width: 0.8; cursor: pointer; }
+.hx.top { stroke: var(--fg); stroke-width: 1.8; }
+.hx.sel { stroke: var(--accent); stroke-width: 3.2; }
+.f-s1 { fill: var(--s1); } .f-s2 { fill: var(--s2); } .f-s3 { fill: var(--s3); } .f-s4 { fill: var(--s4); } .f-s5 { fill: var(--s5); } .f-s6 { fill: var(--s6); }
+.f-p1 { fill: var(--p1); } .f-p2 { fill: var(--p2); } .f-p3 { fill: var(--p3); } .f-p4 { fill: var(--p4); } .f-p5 { fill: var(--p5); } .f-p6 { fill: var(--p6); }
+.f-trust { fill: var(--trust); } .f-caution { fill: var(--caution); } .f-extrapolated { fill: var(--extrap); }
+.f-unranked { fill: var(--unranked); } .f-nodata { fill: url(#pat-n); }
+.ov { pointer-events: none; fill: none; stroke: none; }
+.ov.o-x { fill: url(#pat-x); } .ov.o-d { fill: url(#pat-d); }
+.pl { stroke: var(--fg); stroke-width: 1.3; opacity: 0.55; }
+.pd { fill: var(--fg); opacity: 0.5; }
+.pn-bg { fill: var(--surface); } .pn-l { stroke: var(--line); stroke-width: 1.5; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; position: sticky; top: 12px; min-width: 0; }
+.idrow { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.idrow h2 { font-size: 1.45rem; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; color: var(--fg); }
+.pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--caution); }
+.pill.trust::before { background: var(--trust); }
+.pill.extrapolated::before { background: var(--extrap); }
+.pill.na::before { background: transparent; border: 1.5px solid var(--muted); width: 7px; height: 7px; }
+.rec { border-left: 4px solid var(--fg); padding: 10px 12px; background: var(--bg); border-radius: 0 6px 6px 0; display: grid; gap: 4px; }
+.rec p:first-child { font-size: 1.05rem; font-weight: 600; }
+.rec.trust { border-color: var(--trust); } .rec.caution { border-color: var(--caution); } .rec.extrapolated { border-color: var(--extrap); }
+.crit { display: grid; gap: 8px; }
+.crow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; font-size: 0.88rem; }
+.crow .v { font-size: 0.84rem; color: var(--muted); }
+.crow .bar { grid-column: 1 / -1; height: 6px; background: var(--unranked); border-radius: 3px; overflow: hidden; }
+.crow .bar i { display: block; height: 100%; background: var(--s5); border-radius: 3px; }
+.crow .bar i.pp { background: var(--p5); }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 0.9rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.periods { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.makeup { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 1px; }
+.makeup i { display: block; height: 100%; }
+.find { display: flex; gap: 8px; align-items: center; }
+.find input { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 7px 10px; width: 12rem; font-size: 16px; }
+
+.lower { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.tablewrap { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); position: sticky; top: 0; background: var(--surface); }
+td.r, th.r { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.on { background: var(--bg); }
+td button { background: none; border: 0; padding: 0; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 0.84rem; }
+.reach { display: grid; gap: 10px; }
+.rrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 3.6rem; gap: 10px; align-items: center; font-size: 0.93rem; }
+.rrow .track { position: relative; height: 18px; background: var(--unranked); border-radius: 3px; }
+.rrow .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--s5); }
+.rrow.all .track i { background: var(--fg); }
+.rrow .track .ref { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); opacity: 0.55; }
+.rrow .v { font-size: 0.88rem; text-align: right; font-variant-numeric: tabular-nums; }
+.caveats { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.93rem; }
+#chart svg { width: 100%; height: auto; display: block; }
+#chart text { font-family: var(--body); }
+footer { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+footer a { color: var(--muted); }
+
+@media (max-width: 1020px) {
+  .advgrid, .main, .lower { grid-template-columns: 1fr; }
+  .card { position: static; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .sliders, .sliders.two { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr; }
+  .rrow { grid-template-columns: 6.5rem minmax(0, 1fr) 3.4rem; }
+  .find input { width: 9rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .hx { transition: fill 0.2s; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <h1>Where Boston should plant and protect trees</h1>
+    <p class="sub">Plant new trees where people live. Protect trees where they are being lost.</p>
+    <ol class="steps" aria-label="How to use">
+      <li><b>1</b> Choose a list</li>
+      <li><b>2</b> Click an area on the map or in the table</li>
+      <li><b>3</b> Read the advice card</li>
+    </ol>
+  </header>
+
+  <section class="controls" aria-label="List settings">
+    <div class="row">
+      <div class="group">
+        <span class="eyebrow">List</span>
+        <div class="seg" id="list" role="group" aria-label="List">
+          <button type="button" data-v="plant" aria-pressed="true">Plant new trees</button>
+          <button type="button" data-v="protect" aria-pressed="false">Protect existing trees</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="eyebrow">Color the map by</span>
+        <div class="seg" id="mode" role="group" aria-label="Color the map by">
+          <button type="button" data-v="score" aria-pressed="true">Priority</button>
+          <button type="button" data-v="robust" aria-pressed="false">Stability</button>
+          <button type="button" data-v="conf" aria-pressed="false">Heat data</button>
+          <button type="button" data-v="people" aria-pressed="false">Residents</button>
+        </div>
+      </div>
+      <div class="pw" id="people-wrap"></div>
+    </div>
+    <details class="adv">
+      <summary>Advanced settings</summary>
+      <div class="advgrid">
+        <div class="group">
+          <span class="eyebrow" id="w-title">What counts</span>
+          <div class="sliders" id="sliders"></div>
+          <button type="button" class="linkbtn" id="reset">Reset to default</button>
+        </div>
+        <div class="group">
+          <span class="eyebrow">How strict to be about heat data</span>
+          <div class="seg" id="preset" role="group" aria-label="Strictness presets">
+            <button type="button" data-v="strict" aria-pressed="false">Stricter</button>
+            <button type="button" data-v="main" aria-pressed="true">Standard</button>
+            <button type="button" data-v="lenient" aria-pressed="false">Looser</button>
+          </div>
+          <div class="sliders two">
+            <div class="slider conf"><label for="cut-hi">Reliable at or above</label><output id="o-hi" for="cut-hi"></output>
+              <input type="range" id="cut-hi" min="0.3" max="0.8" step="0.05"></div>
+            <div class="slider conf"><label for="cut-lo">Estimated below</label><output id="o-lo" for="cut-lo"></output>
+              <input type="range" id="cut-lo" min="0.05" max="0.4" step="0.05"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="pattern" checked> Show heat data patterns on the map</label>
+          <p class="small muted" id="cut-note"></p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="summary" id="summary" aria-live="polite"></section>
+
+  <section class="main">
+    <div class="mapbox" id="mapbox">
+      <p class="maphint">Click any area for advice. Outlined areas are on the list.</p>
+      <svg id="map" role="img" aria-label="Map of Boston's areas colored by the selected view"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </section>
+
+  <section class="lower">
+    <div class="panel">
+      <div class="idrow">
+        <h2 id="list-title">Top 49 areas to plant</h2>
+        <div class="find"><input id="find" list="ids" placeholder="Find an area, e.g. L-11" aria-label="Find an area"><datalist id="ids"></datalist>
+          <button type="button" class="btn" id="csv">Download</button></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Who lives in these areas</h2>
+      <p class="small muted">Share of each group's residents living in the 49 areas. The line marks all of Boston.</p>
+      <div class="reach" id="reach"></div>
+      <p class="small muted" id="reach-note" hidden></p>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="panel">
+      <h2>Heat estimates are less reliable far from street readings</h2>
+      <p class="small muted" id="r2-note">Lower is better. Far from a reading, the heat map is barely better than one citywide average.</p>
+      <div id="chart"></div>
+    </div>
+    <div class="panel">
+      <h2>Good to know</h2>
+      <ul class="caveats" id="caveats"></ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Student prototype by Group 7 (ALY6980), not an official City tool</p>
+    <p>Data: City of Boston · Heat Watch 2019 · U.S. Census (ACS 2015-2019)</p>
+  </footer>
+</main>
+
+<script>
+const DATA = __DATA__;
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const M = DATA.meta, HX = DATA.hex, K = M.k;
+  const byId = Object.fromEntries(HX.map(h => [h.id, h]));
+  const ranked = HX.filter(h => h.st === "ranked");
+  const G = ["all", "white", "black", "hispanic", "asian"];
+  const GN = { all: "All of Boston", white: "White", black: "Black", hispanic: "Hispanic", asian: "Asian" };
+  const TOT = G.map((g, i) => HX.reduce((s, h) => s + h.r[i], 0));
+  const LISTS = {
+    plant: { title: "Top 49 areas to plant", crit: ["heat", "low_canopy", "impervious"], people: true },
+    protect: { title: "Top 49 areas to protect", crit: ["loss", "net_decline", "heat"], people: false },
+  };
+  const CRIT = {
+    heat: { name: "Afternoon heat", val: h => `${h.h.toFixed(1)}°F` },
+    low_canopy: { name: "Few trees", val: h => `${h.cc24.toFixed(1)}% tree cover` },
+    impervious: { name: "Pavement", val: h => `${h.imp.toFixed(0)}% paved` },
+    loss: { name: "Trees lost", val: h => `${h.loss.toFixed(1)}% of land` },
+    net_decline: { name: "Net tree change", val: h => `${h.net > 0 ? "+" : ""}${h.net.toFixed(1)} pts` },
+    people: { name: "Residents", val: h => `${Math.round(h.dn)} per hectare` },
+  };
+  const ROB = { "stable core": ["s6", "Always a priority"], likely: ["s4", "Usually a priority"],
+                contested: ["s2", "Depends on settings"], unlikely: ["s1", "Rarely a priority"] };
+  const CONF_TXT = { trust: "Reliable", caution: "Partial", extrapolated: "Estimated", "too small": "Too small", "no data": "No data" };
+  const CONF_LONG = { trust: "street readings nearby", caution: "a few readings nearby", extrapolated: "no readings nearby" };
+  const CONF_CARD = { trust: "Heat is measured nearby.", caution: "Heat is partly measured.", extrapolated: "Heat is estimated, with no readings nearby." };
+  const PRESET = { strict: [0.6, 0.25], main: [0.5, 0.2], lenient: [0.4, 0.15] };
+  const DEF = () => ({ list: "plant", mode: "score", pattern: true, cut: [0.5, 0.2], share: 50,
+                       w: { plant: [1, 1, 1], protect: [1, 1, 1] } });
+  const state = Object.assign(DEF(), { sel: null });
+  const HASH = location.hash.slice(1).split("&"), TEST = HASH.includes("selftest");
+  const KEY = "ccs2city-state";
+  if (!TEST) { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) Object.assign(state, s, { sel: null }); } catch (e) {} }
+  HASH.forEach(t => { if (t in LISTS) state.list = t; if (["score", "robust", "conf", "people"].includes(t)) state.mode = t; });  // e.g. #protect&conf
+  const save = () => { if (TEST) return; try { localStorage.setItem(KEY, JSON.stringify({ list: state.list, mode: state.mode, pattern: state.pattern, cut: state.cut, share: state.share, w: state.w })); } catch (e) {} };
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const pct = x => Math.round(100 * x);
+
+  // ---- heat confidence, re-labelled live from expected skill (same rule as scripts/19_trust_label.py)
+  function conf(h) {
+    if (h.st === "nodata") return "no data";
+    if (h.sk == null) return "too small";
+    const [hi, lo] = state.cut;
+    let t = h.sk >= hi - 1e-9 ? "trust" : h.sk >= lo - 1e-9 ? "caution" : "extrapolated";
+    if (t === "trust" && h.n === 0) t = "caution";  // no 3 pm reading inside: capped at caution
+    return t;
+  }
+
+  // ---- map
+  const svg = document.getElementById("map");
+  svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
+  svg.innerHTML = `<defs>
+    <pattern id="pat-x" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="pl" x1="0" y1="0" x2="0" y2="6"></line></pattern>
+    <pattern id="pat-d" width="6" height="6" patternUnits="userSpaceOnUse"><circle class="pd" cx="3" cy="3" r="1"></circle></pattern>
+    <pattern id="pat-n" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="pn-bg" width="6" height="6"></rect><line class="pn-l" x1="0" y1="0" x2="0" y2="6"></line></pattern>
+  </defs>`;
+  const gBase = document.createElementNS(NS, "g"), gOv = document.createElementNS(NS, "g");
+  svg.append(gBase, gOv);
+  const el = {}, ov = {};
+  HX.forEach(h => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", h.d); p.dataset.id = h.id;
+    gBase.appendChild(p); el[h.id] = p;
+    const o = document.createElementNS(NS, "path");
+    o.setAttribute("d", h.d); o.setAttribute("class", "ov");
+    gOv.appendChild(o); ov[h.id] = o;
+  });
+  const tip = document.getElementById("tip"), box = document.getElementById("mapbox");
+  gBase.addEventListener("pointermove", e => {
+    const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+    const h = byId[id], r = box.getBoundingClientRect();
+    const rk = h.st === "ranked" ? `Rank ${cur.rank[id]} of ${M.eligible}` : "Not ranked";
+    tip.innerHTML = `<b>Area ${h.id}</b> · ${h.nb || ""}<br>${rk} · ${fmt(h.r[0])} residents<br>Heat data: ${CONF_TXT[conf(h)]}`;
+    tip.style.left = Math.max(115, Math.min(r.width - 115, e.clientX - r.left)) + "px";
+    tip.style.top = Math.max(70, e.clientY - r.top) + "px"; tip.hidden = false;
+  });
+  gBase.addEventListener("pointerleave", () => { tip.hidden = true; });
+  gBase.addEventListener("click", e => { const id = e.target.dataset && e.target.dataset.id; if (id) select(id); });
+
+  // ---- scoring (unchanged from template_v2.html)
+  function rankPct(v) {  // pandas rank(pct=True): average rank of ties, divided by n
+    const idx = v.map((_, i) => i).sort((a, b) => v[a] - v[b]), r = new Array(v.length);
+    for (let i = 0; i < idx.length;) {
+      let j = i; while (j + 1 < idx.length && Math.abs(v[idx[j + 1]] - v[idx[i]]) < 1e-12) j++;
+      for (let k = i; k <= j; k++) r[idx[k]] = ((i + j) / 2 + 1) / v.length;
+      i = j + 1;
+    }
+    return r;
+  }
+  function scoreList(name, w, share) {
+    const L = LISTS[name], tot = w.reduce((a, b) => a + b, 0) || 1;
+    const raw = ranked.map(h => L.crit.reduce((s, c, i) => s + w[i] * h.p[c], 0) / tot);
+    let sc = raw;
+    if (L.people) { const need = rankPct(raw), a = share / 100; sc = ranked.map((h, i) => a * h.p.people + (1 - a) * need[i]); }
+    const score = {}; ranked.forEach((h, i) => { score[h.id] = sc[i]; });
+    const order = ranked.map(h => h.id).sort((a, b) => score[b] - score[a] || (a < b ? -1 : 1));
+    const rank = {}; order.forEach((id, i) => { rank[id] = i + 1; });
+    return { score, order, rank, top: new Set(order.slice(0, K)) };
+  }
+  let cur = null, other = null;
+  function compute() {
+    const o = state.list === "plant" ? "protect" : "plant";
+    cur = scoreList(state.list, state.w[state.list], state.share);
+    other = scoreList(o, state.w[o], state.share);
+  }
+  const rob = h => h[state.list === "plant" ? "pl" : "pr"];
+
+  // ---- controls
+  const sl = document.getElementById("sliders"), pw = document.getElementById("people-wrap");
+  function buildSliders() {
+    const L = LISTS[state.list];
+    document.getElementById("w-title").textContent = L.people ? "What counts as need" : "What counts";
+    sl.innerHTML = L.crit.map((c, i) => `<div class="slider"><label for="w-${c}">${CRIT[c].name}</label><output id="o-${c}" for="w-${c}"></output>
+      <input type="range" id="w-${c}" min="0" max="10" step="1" value="${state.w[state.list][i]}"></div>`).join("");
+    L.crit.forEach((c, i) => document.getElementById(`w-${c}`).addEventListener("input", e => { state.w[state.list][i] = +e.target.value; save(); update(); }));
+    pw.innerHTML = L.people ? `<div class="slider people"><label for="share">How much should residents count?</label><output id="o-share" for="share"></output>
+      <input type="range" id="share" min="0" max="100" step="5" value="${state.share}"><div class="ends"><span>Land only</span><span>People only</span></div></div>` : "";
+    if (L.people) document.getElementById("share").addEventListener("input", e => { state.share = +e.target.value; save(); update(); });
+  }
+  function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); }
+  document.querySelectorAll("#list button").forEach(b => b.addEventListener("click", () => { state.list = b.dataset.v; save(); setSeg("list", state.list); buildSliders(); update(true); }));
+  document.querySelectorAll("#mode button").forEach(b => b.addEventListener("click", () => { state.mode = b.dataset.v; save(); setSeg("mode", state.mode); paint(); }));
+  document.getElementById("reset").addEventListener("click", () => { state.w[state.list] = [1, 1, 1]; if (state.list === "plant") state.share = 50; save(); buildSliders(); update(); });
+  document.getElementById("pattern").addEventListener("change", e => { state.pattern = e.target.checked; save(); paint(); });
+  const hiIn = document.getElementById("cut-hi"), loIn = document.getElementById("cut-lo");
+  function syncCut() {
+    hiIn.value = state.cut[0]; loIn.value = state.cut[1];
+    document.getElementById("o-hi").textContent = state.cut[0].toFixed(2);
+    document.getElementById("o-lo").textContent = state.cut[1].toFixed(2);
+    const p = Object.entries(PRESET).find(([, v]) => Math.abs(v[0] - state.cut[0]) < 1e-9 && Math.abs(v[1] - state.cut[1]) < 1e-9);
+    setSeg("preset", p ? p[0] : "");
+  }
+  hiIn.addEventListener("input", () => { state.cut[0] = +(+hiIn.value).toFixed(2); if (state.cut[1] >= state.cut[0]) state.cut[1] = +(state.cut[0] - 0.05).toFixed(2); syncCut(); save(); refresh(); });
+  loIn.addEventListener("input", () => { state.cut[1] = +(+loIn.value).toFixed(2); if (state.cut[1] >= state.cut[0]) state.cut[0] = +(state.cut[1] + 0.05).toFixed(2); syncCut(); save(); refresh(); });
+  document.querySelectorAll("#preset button").forEach(b => b.addEventListener("click", () => { state.cut = PRESET[b.dataset.v].slice(); syncCut(); save(); refresh(); }));
+  const find = document.getElementById("find");
+  document.getElementById("ids").innerHTML = HX.map(h => `<option value="${h.id}">`).join("");
+  find.addEventListener("change", () => { const id = find.value.trim().toUpperCase(); if (byId[id]) select(id); });
+
+  // ---- painting
+  const PBREAKS = [5, 15, 30, 50, 80];  // residents per hectare of land
+  function paint() {
+    let cuts = [];
+    if (state.mode === "score") {
+      const s = cur.order.map(id => cur.score[id]).slice().sort((a, b) => a - b);
+      cuts = [1, 2, 3, 4, 5].map(q => s[Math.floor(q * s.length / 6)]);
+    }
+    HX.forEach(h => {
+      const c = conf(h);
+      let cls = "hx ";
+      if (h.st === "nodata" && state.mode !== "people") cls += "f-nodata";
+      else if (state.mode === "conf") cls += (h.st === "small" ? "f-unranked" : `f-${c}`);
+      else if (state.mode === "people") cls += h.dn == null ? "f-unranked" : "f-p" + (1 + PBREAKS.filter(b => h.dn >= b).length);
+      else if (h.st !== "ranked") cls += "f-unranked";
+      else if (state.mode === "score") { const v = cur.score[h.id]; cls += "f-s" + (1 + cuts.filter(x => v >= x).length); }
+      else cls += "f-" + ROB[rob(h).cls][0];
+      if (state.mode !== "conf" && cur.top.has(h.id)) cls += " top";
+      if (state.sel === h.id) cls += " sel";
+      el[h.id].setAttribute("class", cls);
+      let o = "ov";
+      if (state.pattern && state.mode !== "conf" && h.st === "ranked") o += c === "extrapolated" ? " o-x" : c === "caution" ? " o-d" : "";
+      ov[h.id].setAttribute("class", o);
+    });
+    if (state.sel) gBase.appendChild(el[state.sel]);
+    legend();
+  }
+  function legend() {
+    const L = document.getElementById("legend");
+    const pat = state.pattern && state.mode !== "conf"
+      ? `<span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" class="f-s3"></rect><rect width="16" height="14" fill="url(#pat-d)"></rect></svg>dots: partial heat data</span>
+         <span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" class="f-s3"></rect><rect width="16" height="14" fill="url(#pat-x)"></rect></svg>stripes: estimated heat</span>` : "";
+    const setb = `<span class="lgi"><span class="sw" style="border:2px solid var(--fg);background:transparent"></span>on the list</span>`;
+    const common = `<span class="lgi"><span class="sw" style="background:var(--unranked)"></span>not ranked</span>
+      <span class="lgi"><svg width="16" height="14" aria-hidden="true"><rect width="16" height="14" fill="url(#pat-n)"></rect></svg>no heat data</span>`;
+    if (state.mode === "score") L.innerHTML = `<span class="lgi">lower <span class="ramp">${[1, 2, 3, 4, 5, 6].map(i => `<i style="background:var(--s${i})"></i>`).join("")}</span> higher priority</span>${setb}${pat}${common}`;
+    else if (state.mode === "robust") L.innerHTML = `${Object.values(ROB).map(([c, t]) => `<span class="lgi"><span class="sw" style="background:var(--${c})"></span>${t}</span>`).join("")}${setb}${pat}${common}`;
+    else if (state.mode === "people") L.innerHTML = `<span class="lgi">fewer <span class="ramp">${[1, 2, 3, 4, 5, 6].map(i => `<i style="background:var(--p${i})"></i>`).join("")}</span> more residents per hectare</span>${setb}${pat}`;
+    else L.innerHTML = `${[["trust", "trust"], ["caution", "caution"], ["extrap", "extrapolated"]].map(([c, k]) => `<span class="lgi"><span class="sw" style="background:var(--${c})"></span>${CONF_TXT[k]}: ${CONF_LONG[k]}</span>`).join("")}${common}`;
+  }
+
+  // ---- summary, card, list, reach
+  function reachOf(set) { const s = G.map(() => 0); set.forEach(id => byId[id].r.forEach((v, i) => { s[i] += v; })); return s; }
+  function summary() {
+    const top = [...cur.top].map(id => byId[id]);
+    const c = { trust: 0, caution: 0, extrapolated: 0 };
+    top.forEach(h => { c[conf(h)] += 1; });
+    const R = reachOf(cur.top);
+    const cw = top.reduce((s, h) => s + h.r[0] * h.cc24, 0) / (top.reduce((s, h) => s + h.r[0], 0) || 1);
+    const core = top.filter(h => rob(h).cls === "stable core").length;
+    document.getElementById("summary").innerHTML = `
+      <div class="tile"><b>${fmt(R[0])}</b><span>people live in these ${K} areas (${(100 * R[0] / TOT[0]).toFixed(1)}% of Boston)</span></div>
+      <div class="tile"><b>${core} of ${K}</b><span title="On the list in 90% or more of 10,000 random settings">stay a priority under any settings</span></div>
+      <div class="tile"><b>${c.extrapolated} of ${K}</b><span>have no heat readings nearby: measure before spending</span>
+        <div class="tbar" aria-hidden="true"><i style="flex:${c.trust};background:var(--trust)"></i><i style="flex:${c.caution};background:var(--caution)"></i><i style="flex:${c.extrapolated};background:var(--extrap)"></i></div>
+        <span class="small">${c.trust} reliable · ${c.caution} partial · ${c.extrapolated} estimated</span></div>
+      <div class="tile"><b>${cw.toFixed(1)}%</b><span>tree cover where they live (Boston: ${Math.round(M.city_canopy_resw)}%)</span></div>`;
+  }
+  function recommend(h) {
+    if (h.st === "nodata") return ["na", "No heat data for this area", ""];
+    if (h.st === "small") return ["na", "Too small to assess", ""];
+    if (h.st === "half") return ["na", "Partial area at the city edge, not ranked", ""];
+    const inTop = cur.top.has(h.id), t = conf(h), name = state.list;
+    let extra = "";
+    if (inTop && name === "plant" && h.og != null && h.og < 5) extra = "Little open ground: consider street trees.";
+    if (other.top.has(h.id)) extra += `${extra ? " " : ""}Also a priority to ${name === "plant" ? "protect" : "plant"}.`;
+    if (!inTop) return [t, "Not in the top 49 for this list", extra];
+    if (t === "trust") return [t, "Ready for a site visit", extra];
+    if (t === "caution") return [t, "Confirm the heat on site", extra];
+    return [t, "Measure the heat before spending", extra];
+  }
+  function card() {
+    const C = document.getElementById("card");
+    const h = byId[state.sel]; if (!h) { C.innerHTML = ""; return; }
+    const L = LISTS[state.list], [rc, rt, rx] = recommend(h), t = conf(h);
+    const mk = h.r[0] > 0 ? G.slice(1).map((g, i) => [g, h.r[i + 1] / h.r[0]]) : [];
+    const other4 = h.r[0] > 0 ? Math.max(0, 1 - mk.reduce((s, x) => s + x[1], 0)) : 0;
+    const MKC = { white: "var(--g1)", black: "var(--g2)", hispanic: "var(--g3)", asian: "var(--g4)" };
+    let facts = `<dt>Residents</dt><dd>${h.r[0] < 1 ? "none" : fmt(h.r[0])}</dd>`;
+    let critBlock = "";
+    if (h.st === "ranked") {
+      const r = rob(h), crit = L.people ? [...L.crit, "people"] : L.crit;
+      facts += `<dt>Rank</dt><dd>${cur.rank[h.id]} of ${M.eligible} areas</dd><dt>Stability</dt><dd>${ROB[r.cls][1]}</dd>`;
+      critBlock = `<div class="crit"><h3>Why it ranks here</h3>${crit.map(c => `<div class="crow"><span>${CRIT[c].name}</span><span class="v">${CRIT[c].val(h)}</span><span class="bar" title="higher than ${pct(h.p[c])}% of areas"><i class="${c === "people" ? "pp" : ""}" style="width:${pct(h.p[c])}%"></i></span></div>`).join("")}
+        <p class="small muted">Longer bar = stronger reason, compared with other areas.</p></div>`;
+    }
+    if (h.cc24 != null) facts += `<dt>Tree cover</dt><dd>${h.cc19.toFixed(1)}% in 2019, ${h.cc24.toFixed(1)}% in 2024</dd>`;
+    const people = h.r[0] >= 1 ? `<div class="crit"><h3>Who lives here</h3><div class="makeup" aria-hidden="true">${mk.map(([g, v]) => `<i style="flex:${v};background:${MKC[g]}"></i>`).join("")}<i style="flex:${other4};background:var(--unranked)"></i></div>
+      <p class="small muted">${mk.map(([g, v]) => `<span style="color:${MKC[g]}">■</span> ${GN[g]} ${pct(v)}%`).join(" · ")}</p></div>` : "";
+    const heat = h.st === "nodata" ? "" : `<div class="crit"><h3>Heat data</h3>
+      <p class="periods"><span class="pill ${t === "trust" || t === "extrapolated" ? t : t === "caution" ? "" : "na"}">${CONF_TXT[t]}</span><span class="small">${h.h == null ? "no estimate" : h.h.toFixed(1) + "°F estimate, July 2019, 3 pm"}</span></p>
+      <p class="small muted">${h.n === 0 ? "No street readings in this area." : `${h.n.toLocaleString("en-US")} street readings in this area.`}${t in CONF_CARD ? ` ${CONF_CARD[t]}` : ""}</p></div>`;
+    C.innerHTML = `<div class="idrow"><h2>Area ${h.id}</h2><span class="muted small">${h.nb || ""}</span></div>
+      <div class="rec ${rc}"><p>${rt}</p>${rx ? `<p class="small">${rx}</p>` : ""}</div>
+      <dl class="facts">${facts}</dl>${critBlock}${people}${heat}`;
+  }
+  function listRows() {
+    return cur.order.slice(0, K).map(id => {
+      const h = byId[id];
+      return { rank: cur.rank[id], id, nb: h.nb || "", res: Math.round(h.r[0]), score: Math.round(100 * cur.score[id]),
+               rob: ROB[rob(h).cls][1], robp: pct(rob(h).pa), conf: CONF_TXT[conf(h)], sk: h.sk, cc24: h.cc24, og: h.og };
+    });
+  }
+  function list() {
+    document.getElementById("list-title").textContent = LISTS[state.list].title;
+    document.getElementById("thead").innerHTML = `<tr><th>Rank</th><th>Area</th><th>Neighborhood</th><th class="r">Residents</th><th>Heat data</th></tr>`;
+    document.getElementById("rows").innerHTML = listRows().map(r => {
+      const t = conf(byId[r.id]);
+      return `<tr data-id="${r.id}" class="${state.sel === r.id ? "on" : ""}"><td>${r.rank}</td><td><button type="button" data-id="${r.id}">${r.id}</button></td><td>${r.nb}</td>
+        <td class="r">${fmt(r.res)}</td><td><span class="pill ${t === "caution" ? "" : t}">${r.conf}</span></td></tr>`;
+    }).join("");
+  }
+  document.getElementById("rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) select(tr.dataset.id); });
+  document.getElementById("csv").addEventListener("click", () => {
+    const head = ["rank", "area", "neighborhood", "residents_acs2015_19", "score_0_100", "stability", "stability_share_pct", "heat_data", "expected_skill", "tree_cover_2024_pct", "open_ground_2024_pct"];
+    const lines = [head.join(",")].concat(listRows().map(r => [r.rank, r.id, `"${r.nb}"`, r.res, r.score, `"${r.rob}"`, r.robp, r.conf, r.sk == null ? "" : r.sk.toFixed(3), r.cc24, r.og == null ? "" : r.og].join(",")));
+    const meta = `# ${LISTS[state.list].title}; weights ${state.w[state.list].join("/")}${state.list === "plant" ? `, residents share ${state.share}%` : ""}; heat cut-offs ${state.cut[0]}/${state.cut[1]}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([meta + "\n" + lines.join("\n") + "\n"], { type: "text/csv" }));
+    a.download = `boston_${state.list}_list.csv`; document.body.appendChild(a); a.click(); a.remove();
+  });
+  function reach() {
+    const R = reachOf(cur.top), allShare = R[0] / TOT[0];
+    const max = Math.max(...G.map((g, i) => R[i] / TOT[i]), 0.01);
+    const order = ["white", "black", "hispanic", "asian", "all"];
+    document.getElementById("reach").innerHTML = order.map(g => {
+      const i = G.indexOf(g), v = R[i] / TOT[i];
+      return `<div class="rrow ${g === "all" ? "all" : ""}"><span>${GN[g]}</span><span class="track"><i style="width:${(100 * v / max).toFixed(1)}%"></i>${g === "all" ? "" : `<span class="ref" style="left:${(100 * allShare / max).toFixed(1)}%"></span>`}</span><span class="v">${(100 * v).toFixed(1)}%</span></div>`;
+    }).join("");
+  }
+  function confNote() {
+    const c = { trust: 0, caution: 0, extrapolated: 0 };
+    HX.forEach(h => { const t = conf(h); if (t in c) c[t]++; });
+    document.getElementById("cut-note").textContent = `Citywide: ${c.trust} reliable · ${c.caution} check · ${c.extrapolated} estimated`;
+  }
+
+  // ---- static chart: 3 pm map error vs distance, against one citywide number
+  function chart() {
+    const W = 600, H = 280, m = { l: 52, r: 16, t: 14, b: 44 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const lx0 = Math.log10(15), lx1 = Math.log10(4000);
+    const X = d => m.l + iw * (Math.log10(d) - lx0) / (lx1 - lx0), Y = v => m.t + ih * (1 - v / 2);
+    const pts = M.chart.map(([lo, hi, rf, mean]) => [Math.sqrt(Math.max(lo, 10) * hi), rf, mean]);
+    const line = k => pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join("");
+    const area = line(1) + pts.slice().reverse().map(p => `L${X(p[0]).toFixed(1)} ${Y(p[2]).toFixed(1)}`).join("") + "Z";
+    const xt = [[25, "25 m"], [100, "100 m"], [250, "250 m"], [1000, "1 km"], [4000, "4 km"]];
+    const yt = [0, 0.5, 1, 1.5, 2];
+    document.getElementById("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart: the heat map's typical error rises from about 0.5°F next to a street reading to about 1.4 to 1.6°F beyond 250 m, close to the error of one citywide average">
+      ${yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"></line><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v.toFixed(1)}°F</text>`).join("")}
+      ${xt.map(([d, t]) => `<text x="${X(d)}" y="${H - m.b + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${t}</text>`).join("")}
+      <text x="${m.l + iw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--muted)">distance to the nearest street reading</text>
+      <line x1="${X(250)}" x2="${X(250)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--muted)" stroke-dasharray="2 3"></line>
+      <text x="${X(250) + 6}" y="${Y(0.32)}" font-size="11" fill="var(--fg)">66% of Boston is</text>
+      <text x="${X(250) + 6}" y="${Y(0.32) + 14}" font-size="11" fill="var(--fg)">farther than 250 m</text>
+      <path d="${area}" fill="var(--extrap)" opacity="0.13"></path>
+      <path d="${line(2)}" fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4"></path>
+      <path d="${line(1)}" fill="none" stroke="var(--extrap)" stroke-width="2.6"></path>
+      ${pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.6" fill="var(--extrap)" stroke="var(--surface)" stroke-width="1.2"></circle>`).join("")}
+      <text x="${X(pts[0][0]) + 8}" y="${Y(pts[0][1]) + 18}" font-size="12" font-weight="700" fill="var(--extrap)">heat map's typical error</text>
+      <text x="${X(pts[0][0]) + 8}" y="${Y(pts[0][2]) - 8}" font-size="12" fill="var(--fg)">using one citywide average</text>
+    </svg>`;
+  }
+  function caveats() {
+    document.getElementById("caveats").innerHTML = [
+      "Heat values are estimates built from street readings taken on two July 2019 days.",
+      "Heat data labels: Reliable, Partial and Estimated (called trust, caution and extrapolated in our report).",
+      "Use the lists as a shortlist: visit each site before planting.",
+      "The tool shows where needs line up. It does not claim that trees cause cooling or affect health.",
+      "Residents are counted, but no area is ranked by race.",
+    ].map(t => `<li>${t}</li>`).join("");
+  }
+
+  function select(id) { state.sel = id; paint(); card(); list(); }
+  function refresh() { paint(); summary(); card(); list(); confNote(); }
+  function update(reselect) {
+    compute();
+    const L = LISTS[state.list], w = state.w[state.list], tot = w.reduce((a, b) => a + b, 0) || 1;
+    L.crit.forEach((c, i) => { const o = document.getElementById(`o-${c}`); if (o) o.textContent = `${Math.round(100 * w[i] / tot)}%`; });
+    const os = document.getElementById("o-share"); if (os) os.textContent = `${state.share}%`;
+    if (reselect || !state.sel) state.sel = cur.order[0];
+    refresh(); reach();
+  }
+  setSeg("list", state.list); setSeg("mode", state.mode);
+  document.getElementById("pattern").checked = state.pattern;
+  syncCut(); buildSliders(); chart(); caveats(); update(true);
+
+  if (TEST) {  // self-check against the Python results: open the file with #selftest
+    const out = {};
+    ["plant", "protect"].forEach(n => {
+      const r = scoreList(n, [1, 1, 1], 50), ref = new Set(ranked.filter(h => h.ref[n === "plant" ? "pl" : "pr"]).map(h => h.id));
+      const R = reachOf(r.top);
+      out[n] = { mismatch: [...r.top].filter(id => !ref.has(id)).length + [...ref].filter(id => !r.top.has(id)).length,
+                 residents: Math.round(R[0]), share: G.map((g, i) => +(100 * R[i] / TOT[i]).toFixed(1)) };
+    });
+    const lab = {};
+    Object.entries(PRESET).forEach(([k, v]) => { state.cut = v; const c = {}; HX.forEach(h => { const t = conf(h); c[t] = (c[t] || 0) + 1; }); lab[k] = c; });
+    state.cut = [0.5, 0.2];
+    out.labels = lab;
+    out.stored_mismatch = HX.filter(h => conf(h) !== h.ts.af).length;
+    const d = document.createElement("pre"); d.id = "selftest"; d.textContent = JSON.stringify(out); document.body.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>

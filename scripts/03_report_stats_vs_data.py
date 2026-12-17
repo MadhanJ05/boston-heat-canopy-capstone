@@ -1,4 +1,8 @@
-"""Compare the report's 'Temperature Statistics' table against traverse and raster values."""
+"""Compare the report's 'Temperature Statistics' table against traverse and raster values.
+
+Usage:
+  .venv/bin/python -I scripts/03_report_stats_vs_data.py "All Data_Boston_Heat Watch 2019"
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

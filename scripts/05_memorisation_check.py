@@ -1,4 +1,8 @@
-"""Is the raster at traverse cells a model prediction or the measurements burned in?"""
+"""Is the raster at traverse cells a model prediction or the measurements burned in?
+
+Usage:
+  .venv/bin/python -I scripts/05_memorisation_check.py "All Data_Boston_Heat Watch 2019" outputs/traverse_residuals.parquet
+"""
 import sys
 from pathlib import Path
 import numpy as np

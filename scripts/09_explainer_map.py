@@ -1,4 +1,8 @@
-"""Build SVG map data for the explainer page: hexagons by afternoon coverage + traverse points."""
+"""Build SVG map data for the explainer page: hexagons by afternoon coverage + traverse points.
+
+Usage:
+  .venv/bin/python -I scripts/09_explainer_map.py data/raw/analyze_boston/extracted outputs outputs/explainer_map.json
+"""
 import json
 import sys
 from pathlib import Path

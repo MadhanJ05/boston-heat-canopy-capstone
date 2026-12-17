@@ -1,4 +1,8 @@
-"""Step 1 inspection: traverse attribute tables, CRS, point counts, rasters."""
+"""Step 1 inspection: traverse attribute tables, CRS, point counts, rasters.
+
+Usage:
+  .venv/bin/python -I scripts/01_inspect_traverses.py "All Data_Boston_Heat Watch 2019"
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

@@ -1,4 +1,8 @@
-"""Step 2: decode time_n, the case field, simultaneous sensors, duplicates."""
+"""Step 2: decode time_n, the case field, simultaneous sensors, duplicates.
+
+Usage:
+  .venv/bin/python -I scripts/02_inspect_time_case.py "All Data_Boston_Heat Watch 2019"
+"""
 import sys
 from pathlib import Path
 import geopandas as gpd

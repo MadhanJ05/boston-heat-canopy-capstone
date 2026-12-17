@@ -1,4 +1,8 @@
-"""Recover study areas from point geometry: connected components at several link distances."""
+"""Recover study areas from point geometry: connected components at several link distances.
+
+Usage:
+  .venv/bin/python -I scripts/06_study_area_clusters.py outputs/traverse_residuals.parquet
+"""
 import sys
 import numpy as np
 import pandas as pd
