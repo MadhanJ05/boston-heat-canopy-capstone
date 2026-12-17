@@ -5,6 +5,13 @@ ALY6980 Capstone, Northeastern MPS Analytics, Fall 2026 (Group 7).
 How does the published Boston heat surface perform when validated the way the sponsor's brief requires
 (geographic, not random splits), and where across the city can its values be trusted?
 
+## Dashboard
+
+**Live dashboard: https://madhanj05.github.io/boston-canopy-screen/**
+
+Where Boston should plant new trees and protect existing ones, who lives in each area, and how far to trust
+the heat data behind each priority. Choose a list, click an area, and read the advice card.
+
 ## Layout
 
 - `scripts/`: the pipeline, numbered in run order (`10_build_clean.py` onward builds and analyses)
